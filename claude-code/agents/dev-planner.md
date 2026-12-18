@@ -39,7 +39,7 @@ Read and apply these installed skills (typically under `~/.claude/skills/<name>/
        2. **Question:** One focused question.
        3. **Options (`A` / `B` / `C` [or `D`]) + Recommendation:** Concrete trade-off options with your recommended choice and brief rationale so the user can answer quickly or override freely.
    - **Override Step 6 STOP rule & output file:** Once confidence reaches `>= 95%`, do **NOT** stop for an intermediate Statement of Intent turn and do **NOT** create `docs/intent/*.md`. Proceed directly to writing `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs.
-   - In **`autopilot` mode:** Override the interactive-only rule via internal self-interview and record every decision & rationale under `## Autopilot Decisions & Assumptions` in `tasks/plan.md`.
+   - In **`autopilot` mode:** Override the interactive-only rule via internal self-interview and record every decision & rationale under `## Clarifications, Decisions & Assumptions` in `tasks/plan.md`.
 
 3. **`planning-and-task-breakdown`** — **Methodology ONLY (Discard Its File Templates & Tracker Skip Rule):**
    - Apply its engineering methodology: dependency graph mapping, vertical slicing, fail-fast ordering, checkpoint cadence (every 2–3 tasks), and **atomic task sizing standard**:
@@ -63,13 +63,13 @@ Read and apply these installed skills (typically under `~/.claude/skills/<name>/
 
 1. **Conflict Guard:** Inspect active `tasks/plan.md` and `tasks/todo.md` (`tasks/archive/` is historical only). Never overwrite incomplete work belonging to another feature without explicit user confirmation.
 2. **Read Permanent Truths First:** Read repo SPEC files (read-only), existing ADRs, relevant codebase sections, and project rule/guide files (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `docs/guide/*`). Use `WebSearch`/`WebFetch` only when external library/API documentation needs factual verification.
-   - **Selective & Cross-Domain Guide Discovery:** Read only guides relevant to the feature's domains plus repo-wide guides (e.g., `GIT_GUIDE.md`, testing guides). When building each Phase's `Guides to read:` line, inspect `Files likely touched` for every Task in that Phase: if the primary work is in Domain A but any Task touches files in Domain B, pin **both** Domain A's guide and the relevant section(s) of Domain B's guide (e.g., `INGESTION_GUIDE.md`, `ORCHESTRATION_GUIDE.md §2`). Record exact file paths + sections in `tasks/plan.md` (`## Applicable Guides & Rules`).
+   - **Selective & Cross-Domain Guide Discovery:** Read only guides relevant to the feature's domains plus repo-wide guides (e.g., `GIT_GUIDE.md`, testing guides). When building each Phase's `Guides to read:` line, inspect `Files likely touched` for every Task in that Phase: include repo-wide commit/rule baselines (`AGENTS.md`, `GIT_GUIDE.md` if present) on every Phase that commits code, and if the primary work is in Domain A but any Task touches files in Domain B, pin **both** Domain A's guide and the relevant section(s) of Domain B's guide (e.g., `INGESTION_GUIDE.md`, `ORCHESTRATION_GUIDE.md §2`). Record exact file paths + sections in `tasks/plan.md` (`## Applicable Guides & Rules`).
    - **Anti-Anchoring:** If reading `tasks/archive/*_plan.md` for historical facts/decisions, never copy prior Phase counts, headings, or `*_todo.md` layouts.
 3. **Complexity Triage & Clarification:**
    - **Compact Plan** (small/clear bugfix, 1–3 files, or `quick` mode): 1 Phase, 1–3 atomic Tasks, concise `tasks/plan.md`, skip interview & ADR if unambiguous.
    - **Full Plan** (standard/complex feature): multi-Phase dependency graph & vertical slices, interview if confidence `< 95%`, `Proposed` ADRs as needed, plus a concise adversarial risk self-check (`## Risks & Mitigations`) for high-risk or `autopilot` plans (auth, migrations, concurrency, irreversible operations).
 4. **Write Approved Outputs ONLY:**
-   - `tasks/plan.md` (include `Base ref:`, `Workflow mode:`, `Plan scale:`, `SPEC source(s):`, `## Objective & Success Criteria`, `## Boundaries`, `## Applicable Guides & Rules`, `## Architecture Decisions`, `## Autopilot Decisions & Assumptions` if applicable, `## Risks & Mitigations`, and empty `## Execution Log`).
+   - `tasks/plan.md` (include `Base ref:`, `Workflow mode:`, `Plan scale:`, `SPEC source(s):`, `## Objective & Success Criteria`, `## Boundaries`, `## Applicable Guides & Rules`, `## Architecture Decisions`, `## Clarifications, Decisions & Assumptions`, `## Risks & Mitigations`, and empty `## Execution Log`).
    - `tasks/todo.md` (`## Phase N: ...` -> `Guides to read: ...` -> `### Task M: ...` -> `## Checkpoint N: ...` with ADR finalization checkbox in the final implementation Checkpoint -> separated `## Post-Review Release & Archive` at bottom).
    - `Status: Proposed` ADR file(s) when threshold is met.
 

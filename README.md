@@ -1,4 +1,4 @@
-# Dev Workflow Plugin (`dev-workflow` v2.1.0)
+# Dev Workflow Plugin (`dev-workflow` v2.1.1)
 
 End-to-end development orchestration bundle for **Antigravity** and **Claude Code**, coordinating three isolated, conflict-resolved subagents (**`dev-planner`**, **`dev-executor`**, **`dev-reviewer`**) plus the lightweight **`/dev-git`** discipline skill.
 

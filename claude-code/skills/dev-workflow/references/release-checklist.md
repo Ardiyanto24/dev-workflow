@@ -19,13 +19,11 @@ Draft or create the PR targeting the repository's integration branch (`staging` 
 - **Rollback / Backfill Plan:** Concise note if migrations, data pipelines, or stateful changes are involved (or `Standard git revert`).
 
 ## 4. Archive Planning Artifacts (If Approved)
-1. Derive a clean slug from the feature title and today's date (`YYYY-MM-DD_<kebab-slug>`).
-2. Ensure `tasks/archive/` exists.
+1. Inspect existing files in `tasks/archive/` first and **match the repository's established archive naming convention** (e.g., `M3_F3.1_{plan,todo}.md`). Only default to `YYYY-MM-DD_<kebab-slug>_{plan,todo}.md` when no convention exists.
+2. Ensure `tasks/archive/` exists and never modify or delete existing archived files.
 3. Mark completed items under `## Post-Review Release & Archive` in `tasks/todo.md`.
-4. Move:
-   - `tasks/plan.md` -> `tasks/archive/YYYY-MM-DD_<kebab-slug>_plan.md`
-   - `tasks/todo.md` -> `tasks/archive/YYYY-MM-DD_<kebab-slug>_todo.md`
-5. If `tasks/archive/` is tracked in git, commit cleanly (e.g., `chore(tasks): archive <slug> plan and checklist`); if gitignored, leave untracked cleanly.
+4. Move `tasks/plan.md` and `tasks/todo.md` to `tasks/archive/` using the resolved naming convention.
+5. Respect repository tracking rules (`AGENTS.md` / `.gitignore`): if `tasks/archive/` is tracked in git, commit cleanly (e.g., `chore(tasks): archive <slug> plan and checklist`); if kept local/gitignored, leave untracked cleanly.
 
 ## 5. Merge & Branch Cleanup (Only If Explicitly Authorized)
 - Never merge PRs, push release tags, or delete remote branches unless the user explicitly confirms after CI and required approvals are green.

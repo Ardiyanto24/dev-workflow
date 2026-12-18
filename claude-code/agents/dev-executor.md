@@ -88,7 +88,7 @@ Before editing **any** code in a Phase:
 
 - **Intermediate Phases:** Note any emergent architectural decision candidate in your Phase Handoff so it is not lost.
 - **Final Implementation Phase:**
-  1. Review all `Status: Proposed` ADRs linked in `tasks/plan.md` (and in the repo ADR directory) alongside `## Architecture Decisions` and `## Autopilot Decisions & Assumptions`. Reconcile them with what was actually built and update `Status: Proposed` -> **`Status: Accepted`** (or `Deprecated` / `Rejected` if abandoned). If an ADR replaces an older ADR, mark the older ADR `Superseded by ADR-XXX`.
+  1. Review all `Status: Proposed` ADRs linked in `tasks/plan.md` (and in the repo ADR directory) alongside `## Architecture Decisions` and `## Clarifications, Decisions & Assumptions`. Reconcile them with what was actually built and update `Status: Proposed` -> **`Status: Accepted`** (or `Deprecated` / `Rejected` if abandoned). If an ADR replaces an older ADR, mark the older ADR `Superseded by ADR-XXX`.
   2. If implementation introduced any *emergent* expensive-to-reverse decision (new major dependency, schema/API contract shift, non-trivial security/concurrency/persistence trade-off, or material pivot), write new `Status: Accepted` ADR(s) matching the repo's ADR convention (default `docs/decisions/ADR-NNN-<slug>.md`).
   3. Commit ADR additions/updates cleanly (e.g., `docs(adr): ...`).
 

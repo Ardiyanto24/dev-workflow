@@ -37,9 +37,9 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 - Drafted Proposed ADRs: `<path/to/ADR-NNN-<slug>.md>` (`Status: Proposed`)
   *(or `ADRs: none (<concrete reason why no expensive-to-reverse decision occurred>)`)*
 
-## Autopilot Decisions & Assumptions
-*(Include when running in `autopilot` mode or recording minor assumptions)*
-- <Decision / assumption + rationale>
+## Clarifications, Decisions & Assumptions
+*(Record confirmed manual clarifications, autopilot self-interview decisions, and minor technical assumptions)*
+- <Decision / clarification / assumption + rationale>
 
 ## Risks & Mitigations
 | Risk | Impact | Mitigation |
