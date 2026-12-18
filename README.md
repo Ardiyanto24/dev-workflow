@@ -1,4 +1,4 @@
-# Dev Workflow Plugin (`dev-workflow` v2.0.0)
+# Dev Workflow Plugin (`dev-workflow` v2.1.0)
 
 End-to-end development orchestration bundle for **Antigravity** and **Claude Code**, coordinating three isolated, conflict-resolved subagents (**`dev-planner`**, **`dev-executor`**, **`dev-reviewer`**) plus the lightweight **`/dev-git`** discipline skill.
 
@@ -7,11 +7,11 @@ End-to-end development orchestration bundle for **Antigravity** and **Claude Cod
 ## Included Components
 
 - **Skills**
-  - `/dev-workflow` — Orchestrates `Plan -> Execute (Phase-by-Phase) -> Review (once at completion) -> Release Gate` with persisted `Base ref` resume support, dirty-tree protection, structured Phase handoffs, and Step 5 Release/Archive checklist.
+  - `/dev-workflow` — Orchestrates `Plan -> Execute (Phase-by-Phase with Smart Hybrid Executor Reuse) -> Review (once at completion) -> Release Gate` with persisted `Base ref` resume support, dirty-tree protection, structured Phase handoffs, and Step 5 Release/Archive checklist.
   - `/dev-git` — Lightweight, repo-aware git discipline skill (`Repo GIT_GUIDE.md > dev-git`) covering branching, local pre-commit secret/diff checks, anti-data-in-git, atomic Conventional Commits, and no-evidence-destruction failure rules.
 - **Subagents**
-  - `dev-planner` — Reads existing repo SPEC (strictly read-only), guides, and codebase; clarifies gaps one question at a time in chat with Context + Options A–D; outputs `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs (Compact or Full scale).
-  - `dev-executor` — Executes strictly one Phase at a time, Task-by-Task, with pre-code guide reading, `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, max 3 debug retries, atomic commits, and Mandatory ADR Gate at the final implementation Phase.
+  - `dev-planner` — Reads existing repo SPEC (strictly read-only), guides (including cross-domain overlapping guides), and codebase; clarifies gaps one question at a time in chat with Context + Options A–D; outputs `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs (Compact or Full scale).
+  - `dev-executor` — Executes strictly one Phase at a time, Task-by-Task, with Smart Hybrid Reuse (Delta Guide Read + Cross-Domain Safety Net), Lazy-Loaded conditional skills (`debugging-and-error-recovery` only on failure, `documentation-and-adrs` only on final Phase), `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, max 3 debug retries, atomic commits, and Mandatory ADR Gate.
   - `dev-reviewer` — Runs once after 100% of implementation checklists are `[x]` across `<base_ref>...HEAD` + uncommitted changes; performs a unified 5-axis Phase A Read-Only Audit (Spec Traceability, Security, `ponytail-review`, Anti-Weakening, Guides + ADR Lifecycle) and optional Phase B minimal auto-fix (max 2 rounds).
 
 ## Execution Modes

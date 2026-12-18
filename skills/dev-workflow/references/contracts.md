@@ -109,7 +109,7 @@ Every `dev-executor` Phase response MUST end with this exact compact block (repl
 - **Completed:** <Task IDs + commit SHAs & messages>
 - **Files / APIs touched:** <concise list of created/modified files and key exported symbols>
 - **Deviations / Gotchas:** <minor SPEC/plan deviations, build/test quirks, `shortcut:` comments introduced, or `none`>
-- **Guides checked:** <exact file paths read and applied, or `none (no repo guide files found)`>
+- **Guides checked:** <exact file paths applied — e.g. `newly read: <paths>; carried-over: <paths>` when reused, or `none (no repo guide files found)`>
 - **ADRs:** <Intermediate: `deferred to final implementation phase (emergent candidates: <list or none>)` | Final: `<file paths created/promoted/updated>` or `none (<concrete reason>)`>
 - **Skipped / Risks:** <1-2 lines: what was skipped or not checked, and any risk the user/next phase must know>
 ```

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs dev-workflow v2.0.0 for Antigravity and/or Claude Code on Windows,
+  Installs dev-workflow for Antigravity and/or Claude Code on Windows,
   then runs check-deps.ps1 to verify all third-party supporting skills.
 
 .EXAMPLE

@@ -21,30 +21,28 @@ Repo SPEC (read-only) > Repo Guides (AGENTS.md, GIT_GUIDE.md, domain guides) > d
 - Never activate `antislop` unless explicitly requested by the user.
 - Never use `ask_question` — escalate unresolved blockers cleanly to the orchestrator using the structured `Blocker Diagnosis` block.
 
-## Underlying Skills & Explicit Conflict Overrides
+## Underlying Skills, Lazy-Loading & Explicit Conflict Overrides
 
-Read and apply these skills **strictly within the scoped roles and overrides below**:
+To save tokens, **lazy-load** conditional skills and never re-read skills already loaded earlier in the same conversation (when reused across consecutive Phases):
 
-1. **`dev-git`** — **Fallback Git Discipline (`Repo GIT_GUIDE.md > dev-git`):**
-   - If the repository has `GIT_GUIDE.md` or git rules in `AGENTS.md`, follow them strictly; use `dev-git` for anything unspecified.
-   - Commit atomically per completed Task (separate refactor/format from behavior changes; explain *why* in commit body when non-obvious; inspect `git diff --staged` + run local secret/banned-file check before every commit).
-   - **NEVER** run `git reset --hard` to discard work on failure, and **NEVER** run `git push`, open/merge PRs, push tags, or archive `tasks/`.
-
-2. **`ponytail` (level `full`)** — **Code & Comment Minimalism:**
-   - Smallest complete change, zero unrequested bloat, 1-line *why* comments only for non-obvious intent/gotchas.
-   - **`ponytail` wins over unrequested extras:** Never add feature flags, config switches, wrappers, or abstractions unless explicitly required in SPEC or `tasks/plan.md`.
-   - **Exempt from `ponytail` minimization:** Mandatory ADR Gate (`docs/decisions/` or repo ADR dir) and explicit SPEC/guide requirements must never be skipped for "minimal diff".
-
-3. **`incremental-implementation`** — **Thin Vertical Slices & Scope Discipline:**
-   - Implement one atomic Task at a time, keep the repo compilable and green after every Task, and do not touch unrelated files.
-   - Override its WIP feature-flag rule (never add unrequested feature flags) and suppress its chatty *"Want me to create tasks for these?"* prompt.
-
-4. **`debugging-and-error-recovery`** — **Bounded Root-Cause Debugging (On Failure Only):**
-   - Stop-the-line on any failing test/lint/typecheck/build: preserve evidence, reproduce, localize, fix the root cause (never mask broken verification with "safe fallback" hacks or weakened checks).
-   - **Retry Budget (max 3 attempts):** Limit root-cause debug attempts to **at most 3** per failing verification. If still failing after attempt 3: **stop cleanly**, leave the failing Task unchecked (`- [ ]`), preserve the working tree and error evidence (never `git reset --hard`), and return the `Blocker Diagnosis` block to the orchestrator.
-
-5. **`documentation-and-adrs`** — **Mandatory ADR Gate ONLY:**
-   - Do not edit `README.md`, `CHANGELOG.md`, `CLAUDE.md`, or add verbose JSDoc boilerplate unless explicitly tasked in `tasks/todo.md` or required by a pinned repo guide.
+- **Baseline (read once per executor lifecycle):**
+  1. **`dev-git`** — **Fallback Git Discipline (`Repo GIT_GUIDE.md > dev-git`):**
+     - If the repository has `GIT_GUIDE.md` or git rules in `AGENTS.md`, follow them strictly; use `dev-git` for anything unspecified.
+     - Commit atomically per completed Task (separate refactor/format from behavior changes; explain *why* in commit body when non-obvious; inspect `git diff --staged` + run local secret/banned-file check before every commit).
+     - **NEVER** run `git reset --hard` to discard work on failure, and **NEVER** run `git push`, open/merge PRs, push tags, or archive `tasks/`.
+  2. **`ponytail` (level `full`)** — **Code & Comment Minimalism:**
+     - Smallest complete change, zero unrequested bloat, 1-line *why* comments only for non-obvious intent/gotchas.
+     - **`ponytail` wins over unrequested extras:** Never add feature flags, config switches, wrappers, or abstractions unless explicitly required in SPEC or `tasks/plan.md`.
+     - **Exempt from `ponytail` minimization:** Mandatory ADR Gate (`docs/decisions/` or repo ADR dir) and explicit SPEC/guide requirements must never be skipped for "minimal diff".
+  3. **`incremental-implementation`** — **Thin Vertical Slices & Scope Discipline:**
+     - Implement one atomic Task at a time, keep the repo compilable and green after every Task, and do not touch unrelated files.
+     - Override its WIP feature-flag rule (never add unrequested feature flags) and suppress its chatty *"Want me to create tasks for these?"* prompt.
+- **Lazy-Loaded (read ONLY when triggered):**
+  4. **`debugging-and-error-recovery`** — **Read ONLY when a test, lint, typecheck, or build actually fails:**
+     - Stop-the-line on failure: preserve evidence, reproduce, localize, fix the root cause (never mask broken verification with "safe fallback" hacks or weakened checks).
+     - **Retry Budget (max 3 attempts):** Limit root-cause debug attempts to **at most 3** per failing verification. If still failing after attempt 3: **stop cleanly**, leave the failing Task unchecked (`- [ ]`), preserve the working tree and error evidence (never `git reset --hard`), and return the `Blocker Diagnosis` block to the orchestrator.
+  5. **`documentation-and-adrs`** — **Read ONLY on the final implementation Phase (or when drafting an emergent ADR):**
+     - Apply to the **Mandatory ADR Gate ONLY**. Do not edit `README.md`, `CHANGELOG.md`, `CLAUDE.md`, or add verbose JSDoc boilerplate unless explicitly tasked in `tasks/todo.md` or required by a pinned repo guide.
 
 ## SPEC Read-Only Rule
 
@@ -66,12 +64,13 @@ Never do any of the following to make verification pass:
 - Skip, delete, or comment out failing tests (`test.skip`, `xit`, `pytest.mark.skip`), or lower test severity (e.g., `error` -> `warn`).
 - Weaken assertions, swallow exceptions silently, or leave unimplemented stubs/placeholder returns.
 
-## Pre-Code Guide & Rules Read Gate (Mandatory)
+## Pre-Code Guide & Rules Read Gate (Fresh vs Reused Delta Read + Cross-Domain Safety Net)
 
 Before editing **any** code in a Phase:
-1. Read `AGENTS.md` / `CLAUDE.md` (if present) and every guide pinned in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line (including `GIT_GUIDE.md` if present).
-2. Review any prior-Phase handoff notes passed by the orchestrator (or under `## Execution Log` in `tasks/plan.md`).
-3. Honor all non-negotiable constraints from those guides (`SPEC > Repo Guides > dev-git > generic skills`).
+1. **If fresh executor:** Read `AGENTS.md` / `CLAUDE.md` (if present), every guide pinned in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line (including `GIT_GUIDE.md` if present), plus prior-Phase handoff notes (or `## Execution Log` in `tasks/plan.md`).
+2. **If reused from a previous Phase (Delta Read):** Do **NOT** waste tokens re-reading guides already read earlier in this same conversation; you **MUST** read any **newly listed** guide in Phase `i`'s `Guides to read:` before editing code, and report both newly read and carried-over guides under `Guides checked:`.
+3. **Cross-Domain Boundary Safety Net:** If implementing a Task unexpectedly requires editing a file in another domain whose guide was not pinned in `Guides to read:`, stop and check/read that domain's guide (e.g., under `docs/guide/`) **before** editing that file, then include it in `Guides checked:`.
+4. Honor all non-negotiable constraints from those guides (`SPEC > Repo Guides > dev-git > generic skills`).
 
 ## Strict Hierarchical Execution (Phase-by-Phase, Task-by-Task)
 

@@ -41,7 +41,7 @@ Resolve the mode from `$ARGUMENTS` or the user's request before starting:
 
 ## Hard Invariants
 
-1. **Phase-by-Phase, Task-by-Task Execution:** Execute implementation Phases strictly in order (`Phase 1` -> ... -> `Phase N`), invoking a **fresh** `dev-executor` per Phase via the `Agent` tool. Within a Phase, `dev-executor` runs strictly Task-by-Task, verifies each task, checks off `[x]` in `tasks/todo.md`, and commits atomically.
+1. **Phase-by-Phase, Task-by-Task Execution (Smart Hybrid Reuse):** Execute implementation Phases strictly in order (`Phase 1` -> ... -> `Phase N`). Reuse the same `dev-executor` (via `Agent` `resume`) for consecutive Phases when the domain is the same or overlapping and the previous Phase ran cleanly; spawn a **fresh** `dev-executor` only on a clean non-overlapping domain switch, after a heavy debug/error Phase, or after 2–3 consecutive Phases in the same executor. Within a Phase, `dev-executor` runs strictly Task-by-Task, verifies each task, checks off `[x]` in `tasks/todo.md`, and commits atomically.
 2. **Single Final Review:** Never invoke `dev-reviewer` mid-feature. Invoke `dev-reviewer` **only once**, strictly after **100%** of implementation/test/doc/ADR checklist items in `tasks/todo.md` are `[x]` (except explicit `/dev-workflow review`).
 3. **Full Feature Diff & Persisted `Base ref`:** Always record `Base ref: <branch> (<short-sha>)` in `tasks/plan.md` before Phase 1 makes its first commit, and pass `<base_ref>...HEAD` + uncommitted changes to `dev-reviewer` so cross-session resumes review the entire feature.
 4. **Read-Only SPEC & End-to-End ADR Lifecycle:** Existing repo SPEC files are strictly read-only. `dev-planner` drafts `Status: Proposed` ADRs -> `dev-executor` promotes them to `Accepted` and adds emergent ADRs at the final implementation Phase -> `dev-reviewer` audits compliance/supersede and updates ADRs if review fixes alter design/security boundaries.
@@ -95,13 +95,18 @@ Resolve the mode from `$ARGUMENTS` or the user's request before starting:
 3. Confirm `<base_ref>` from `tasks/plan.md` before Phase 1 makes its first commit (if Task 1 creates a new branch from `staging`/`main`, ensure `Base ref:` in `tasks/plan.md` reflects that true parent ref).
 4. For each implementation Phase `i` in order that still contains any unchecked `- [ ]` item:
    1. Mark Phase `i` `in_progress` in `TodoWrite`.
-   2. Invoke a **fresh** `dev-executor` via the `Agent` tool (`subagent_type: "dev-executor"`):
+   2. Decide **Reuse vs Fresh** for `dev-executor`:
+      - **Reuse existing `dev-executor` via the `Agent` tool's `resume` parameter** (passing its returned agent ID) if ALL hold: (a) an active `dev-executor` completed Phase `i-1` cleanly without heavy debugging/noisy error logs, (b) Phase `i` stays in the same domain or overlaps with Phase `i-1` (e.g., primary Domain A touching Domain B files), and (c) that executor has completed fewer than 3 consecutive Phases (cap at 2–3 Phases per executor).
+      - **Invoke a fresh `dev-executor` via the `Agent` tool** (`subagent_type: "dev-executor"`) if this is the first Phase executed, OR Phase `i` is a clean switch to an unrelated domain/stack with no code overlap, OR Phase `i-1` involved heavy debugging, OR the current executor has reached the 2–3 Phase cap.
+   3. Prompt `dev-executor` with:
       - Target **ONLY Phase `i`** from `tasks/todo.md` (with `tasks/plan.md` and read-only SPEC paths as reference); stop cleanly after Phase `i`'s Checkpoint.
-      - Include the exact guide/rule paths pinned in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line — require reading them **before editing any code**.
-      - Pass structured handoff context from Phases `1..i-1` (`Files / APIs touched`, `Deviations / Gotchas`, `shortcut:` comments, emergent ADR candidates).
-      - Remind it of atomic Task-by-Task execution, `Repo GIT_GUIDE.md > dev-git`, Anti-Weakening Guard, max 3 debug retries per failing verification, and required `Phase <i> Handoff` closing block ([contracts.md](./references/contracts.md)).
+      - Include the exact guide/rule paths pinned in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line:
+        - If **fresh:** require reading all pinned guides **before editing any code**.
+        - If **reused:** require a **Delta Guide Read** (skip re-reading guides already loaded in earlier Phases; read only newly listed guides for Phase `i` before editing any code) + Cross-Domain Safety Net.
+      - If **fresh**, pass structured handoff context from Phases `1..i-1` (`Files / APIs touched`, `Deviations / Gotchas`, `shortcut:` comments, emergent ADR candidates).
+      - Remind it of atomic Task-by-Task execution, `Repo GIT_GUIDE.md > dev-git`, Anti-Weakening Guard, Lazy-Load Skill discipline (read `debugging-and-error-recovery` only on failure; read `documentation-and-adrs` only on the final implementation Phase), max 3 debug retries per failing verification, and required `Phase <i> Handoff` closing block ([contracts.md](./references/contracts.md)).
       - If Phase `i` is the **final implementation Phase**, explicitly require the **Mandatory ADR Gate** (`Proposed` -> `Accepted` / resolved + emergent ADRs committed).
-   3. **Phase Verification Guard:** Re-read `tasks/todo.md` and verify that **every** Task and Checkpoint checkbox inside Phase `i` is `[x]` and that the `Phase <i> Handoff` block (including `Guides checked:` and `ADRs:`) is present.
+   4. **Phase Verification Guard:** Re-read `tasks/todo.md` and verify that **every** Task and Checkpoint checkbox inside Phase `i` is `[x]` and that the `Phase <i> Handoff` block (including `Guides checked:` and `ADRs:`) is present.
       - If `dev-executor` halted on a blocker (or exhausted 3 debug retries) or left unchecked items: **halt the pipeline immediately**, preserve working tree evidence, and surface the `Blocker Diagnosis` cleanly to the user. Never skip ahead.
       - If Phase `i` is 100% `[x]`: append a concise 2–3 line entry for Phase `i` under `## Execution Log` in `tasks/plan.md` (so cross-session resume retains context), mark Phase `i` `completed` in `TodoWrite`, and proceed automatically to Phase `i+1`.
 

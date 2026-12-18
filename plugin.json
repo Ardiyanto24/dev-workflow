@@ -1,7 +1,7 @@
 {
   "name": "dev-workflow",
   "displayName": "Dev Workflow Agents",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "End-to-end development workflow plugin featuring the /dev-workflow orchestrator, /dev-git discipline skill, and conflict-resolved subagents (dev-planner, dev-executor, dev-reviewer) with persisted resume support, anti-weakening gates, and full ADR lifecycle.",
   "repository": "https://github.com/Ardiyanto24/dev-workflow",
   "suggestedPrompts": [

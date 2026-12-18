@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs dev-workflow v2.0.0 for Antigravity and/or Claude Code on macOS/Linux,
+# Installs dev-workflow for Antigravity and/or Claude Code on macOS/Linux,
 # then runs check-deps.sh to verify all third-party supporting skills.
 # Usage: ./scripts/install.sh [all|antigravity|claude]
 
