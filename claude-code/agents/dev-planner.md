@@ -40,6 +40,7 @@ Read and apply these installed skills (typically under `~/.claude/skills/<name>/
        3. **Options (`A` / `B` / `C` [or `D`]) + Recommendation:** Concrete trade-off options with your recommended choice and brief rationale so the user can answer quickly or override freely.
    - **Override Step 6 STOP rule & output file:** Once confidence reaches `>= 95%`, do **NOT** stop for an intermediate Statement of Intent turn and do **NOT** create `docs/intent/*.md`. Proceed directly to writing `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs.
    - In **`autopilot` mode:** Override the interactive-only rule via internal self-interview and record every decision & rationale under `## Clarifications, Decisions & Assumptions` in `tasks/plan.md`.
+   - In **`overnight` (Just-in-Time) mode:** Treat any **Locked Decisions** for this feature in `tasks/overnight_brief.md` as confirmed user answers, ground the plan in the actual upstream code & `Accepted` ADRs now on disk, and apply the **3-Tier Decision Guardrails** (`references/overnight-mode.md`) to any unforeseen ambiguity (tag Tier 2 conservative choices `[NEEDS MORNING CONFIRMATION]`; never guess on Tier 3 Red-Lines — return `TIER_3_HALT` with Context + Question + Options A–D).
 
 3. **`planning-and-task-breakdown`** — **Methodology ONLY (Discard Its File Templates & Tracker Skip Rule):**
    - Apply its engineering methodology: dependency graph mapping, vertical slicing, fail-fast ordering, checkpoint cadence (every 2–3 tasks), and **atomic task sizing standard**:

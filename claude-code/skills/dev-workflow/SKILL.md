@@ -7,14 +7,14 @@ description: >-
   Phase handoffs, anti-weakening gates, full ADR lifecycle, and post-approval
   release checklist. Use when the user invokes /dev-workflow or asks to run the
   automated plan, execute, and review workflow for a feature or task.
-argument-hint: "[semi-auto|autopilot|manual|quick|plan|review] <request>"
+argument-hint: "[semi-auto|autopilot|manual|quick|plan|review|overnight-prep|overnight] <request>"
 ---
 
 # Dev Workflow Orchestrator (`/dev-workflow` — Claude Code)
 
 Coordinate the full development lifecycle across three isolated, conflict-resolved subagents — **`dev-planner`**, **`dev-executor`**, and **`dev-reviewer`** — invoked via the `Agent` tool to preserve clean context per phase.
 
-Read [contracts.md](./references/contracts.md) when verifying plan/todo/handoff/review formats, and read [release-checklist.md](./references/release-checklist.md) only when executing Step 5 after explicit user approval.
+Read [contracts.md](./references/contracts.md) when verifying plan/todo/handoff/review formats, read [release-checklist.md](./references/release-checklist.md) only when executing Step 5 after explicit user approval, and read [overnight-mode.md](./references/overnight-mode.md) only when running `overnight-prep` or `overnight`.
 
 ## Global Precedence Hierarchy
 
@@ -38,6 +38,8 @@ Resolve the mode from `$ARGUMENTS` or the user's request before starting:
 | **`quick`** | `/dev-workflow quick <request>` | `dev-planner` (Compact 1-Phase plan; skips interview if clear) -> auto `dev-executor` -> auto `dev-reviewer` (`autopilot`) -> Release Gate. |
 | **`plan`** | `/dev-workflow plan <request>` | Runs **Step 1 (`dev-planner`)** only and stops after delivering `tasks/plan.md`, `tasks/todo.md`, and any `Proposed` ADRs. |
 | **`review`** | `/dev-workflow review` | Jumps directly to **Step 3 (`dev-reviewer`, `manual` unless user asked `autopilot`)** against `<base_ref>...HEAD` + uncommitted changes on the active branch. |
+| **`overnight-prep`** | `/dev-workflow overnight-prep <F1, F2, ...>` | Pre-bed interactive decision lock across a feature queue (1 question at a time in chat) -> writes `tasks/overnight_brief.md` without guessing downstream code; see [overnight-mode.md](./references/overnight-mode.md). |
+| **`overnight`** | `/dev-workflow overnight [F1, F2, ...]` | Unattended multi-feature Just-in-Time `Plan -> Execute -> Review` loop on stacked local branches with 3-Tier Decision Guardrails and `tasks/overnight_report.md` (100% local, zero push/PR/merge); see [overnight-mode.md](./references/overnight-mode.md). |
 
 ## Hard Invariants
 
@@ -47,7 +49,7 @@ Resolve the mode from `$ARGUMENTS` or the user's request before starting:
 4. **Read-Only SPEC & End-to-End ADR Lifecycle:** Existing repo SPEC files are strictly read-only. `dev-planner` drafts `Status: Proposed` ADRs -> `dev-executor` promotes them to `Accepted` and adds emergent ADRs at the final implementation Phase -> `dev-reviewer` audits compliance/supersede and updates ADRs if review fixes alter design/security boundaries.
 5. **Selective Guide Compliance:** `dev-planner` discovers domain-relevant guides (`AGENTS.md`, `CLAUDE.md`, `docs/guide/*`) and pins them in `tasks/plan.md` (`## Applicable Guides & Rules`) and per Phase in `tasks/todo.md` (`Guides to read:`). Pass those exact paths to every Phase's `dev-executor` and to `dev-reviewer`.
 6. **Anti-Weakening & Spec Traceability Gate:** Neither `dev-executor` nor `dev-reviewer` may silence checks, skip tests, weaken assertions, or leave stubs to reach green; `dev-reviewer` verifies 100% of plan/SPEC requirements and acceptance criteria against the actual diff.
-7. **Release Gate:** Never run `git push`, open/merge PRs, push tags, or archive `tasks/{plan,todo}.md` without explicit user confirmation after Step 4.
+7. **Release Gate:** Never run `git push`, open/merge PRs, push tags, or archive `tasks/{plan,todo}.md` without explicit user confirmation after Step 4 *(exception: in `overnight` mode, local-only archiving of a `Verdict: Ship.` feature into `tasks/archive/` is authorized to advance to the next stacked local branch — remote push/PR/merge/tags remain strictly forbidden)*.
 
 ---
 
@@ -55,7 +57,8 @@ Resolve the mode from `$ARGUMENTS` or the user's request before starting:
 
 ### Step 0: Preflight, Mode, Dirty-Tree Guard & State Detection
 
-1. Resolve the active mode (`semi-auto`, `autopilot`, `manual`, `quick`, `plan`, or `review`).
+1. Resolve the active mode (`semi-auto`, `autopilot`, `manual`, `quick`, `plan`, `review`, `overnight-prep`, or `overnight`).
+   - If **`overnight-prep`** or **`overnight`**: read [overnight-mode.md](./references/overnight-mode.md) and execute its Stage 1 or Stage 2 runbook directly (reusing Steps 1–3 per feature).
 2. Inspect git state via `Bash` (`git status --short`, `git branch --show-current`, `git rev-parse --short HEAD`, integration branch such as `staging` or `main`):
    - **Dirty-Tree Guard:** If unrelated uncommitted or untracked changes exist before starting Step 2 (Phase 1), pause and ask the user how to handle them (stash, commit separately, or proceed with explicit path-scoped staging) so unrelated edits are never mixed into task commits.
 3. Check active `tasks/plan.md` and `tasks/todo.md` (treat `tasks/archive/` as historical archive only):

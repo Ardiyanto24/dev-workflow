@@ -1,6 +1,6 @@
 {
   "name": "dev-workflow",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "End-to-end development workflow plugin for Claude Code featuring /dev-workflow, /dev-git, and conflict-resolved subagents (dev-planner, dev-executor, dev-reviewer) with persisted resume support, anti-weakening gates, and full ADR lifecycle.",
   "repository": "https://github.com/Ardiyanto24/dev-workflow",
   "agents": "./agents",

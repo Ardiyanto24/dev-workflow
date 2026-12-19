@@ -1,4 +1,4 @@
-# Dev Workflow Plugin (`dev-workflow` v2.1.1)
+# Dev Workflow Plugin (`dev-workflow` v2.2.0)
 
 End-to-end development orchestration bundle for **Antigravity** and **Claude Code**, coordinating three isolated, conflict-resolved subagents (**`dev-planner`**, **`dev-executor`**, **`dev-reviewer`**) plus the lightweight **`/dev-git`** discipline skill.
 
@@ -24,6 +24,8 @@ End-to-end development orchestration bundle for **Antigravity** and **Claude Cod
 | `quick` | `/dev-workflow quick <request>` | Compact 1-Phase plan -> auto `dev-executor` -> auto `dev-reviewer` (`autopilot`) -> Release Gate |
 | `plan` | `/dev-workflow plan <request>` | Runs `dev-planner` only and stops after delivering `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs |
 | `review` | `/dev-workflow review` | Runs `dev-reviewer` directly against `<base_ref>...HEAD` + uncommitted changes on the active branch |
+| `overnight-prep` | `/dev-workflow overnight-prep <F1, F2, ...>` | 10–15 min pre-bed interview across a feature queue -> writes `tasks/overnight_brief.md` with Locked Decisions (without guessing downstream code) |
+| `overnight` | `/dev-workflow overnight [F1, F2, ...]` | Unattended Just-in-Time multi-feature loop (`Plan -> Execute -> Review` per feature) on stacked local branches with 3-Tier Guardrails & Morning Briefing (`tasks/overnight_report.md`, 100% local, zero push/PR/merge) |
 
 ## Precedence Hierarchy
 
@@ -136,6 +138,7 @@ dev-workflow/
 │   │   ├── SKILL.md
 │   │   └── references/
 │   │       ├── contracts.md
+│   │       ├── overnight-mode.md
 │   │       └── release-checklist.md
 │   └── dev-git/
 │       └── SKILL.md
@@ -150,6 +153,7 @@ dev-workflow/
 │       │   ├── SKILL.md
 │       │   └── references/
 │       │       ├── contracts.md
+│       │       ├── overnight-mode.md
 │       │       └── release-checklist.md
 │       └── dev-git/
 │           └── SKILL.md
