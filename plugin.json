@@ -1,12 +1,16 @@
 {
   "name": "dev-workflow",
-  "displayName": "Dev Workflow Agents",
+  "displayName": "General Developer Workflow",
   "version": "2.2.0",
-  "description": "End-to-end development workflow plugin featuring the /dev-workflow orchestrator, /dev-git discipline skill, and conflict-resolved subagents (dev-planner, dev-executor, dev-reviewer) with persisted resume support, anti-weakening gates, and full ADR lifecycle.",
+  "description": "Domain-agnostic end-to-end developer workflow built on three core phases (Plan -> Execute -> Review) with /dev-workflow, /dev-git, conflict-resolved subagents, persisted resume, anti-weakening gates, full ADR lifecycle, and overnight mode.",
+  "author": {
+    "name": "Ardiyanto",
+    "url": "https://github.com/Ardiyanto24"
+  },
   "repository": "https://github.com/Ardiyanto24/dev-workflow",
   "suggestedPrompts": [
     "Use /dev-workflow to plan, implement phase-by-phase, and review a feature end-to-end",
-    "Use /dev-workflow autopilot to run the full pipeline from planning through final review",
-    "Use /dev-workflow quick to fast-track a small feature or bugfix with a compact plan"
+    "Use /dev-workflow quick to fast-track a small feature or bugfix with a compact plan",
+    "Use /dev-workflow overnight-prep to lock decisions across a feature queue before running overnight"
   ]
 }

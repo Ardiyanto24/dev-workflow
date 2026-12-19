@@ -1,24 +1,31 @@
 <p align="center">
-  <img src="./assets/banner.jpg" alt="dev-workflow v2.2 — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
+  <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v2.2) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
 </p>
 
-# Dev Workflow Plugin (`dev-workflow` v2.2.0)
+# General Developer Workflow (`dev-workflow` v2.2.0)
 
-End-to-end development orchestration bundle for **Antigravity** and **Claude Code**, coordinating three isolated, conflict-resolved subagents (**`dev-planner`**, **`dev-executor`**, **`dev-reviewer`**) plus the lightweight **`/dev-git`** discipline skill.
+A **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
+
+```text
+Plan (dev-planner) ──▶ Execute (dev-executor) ──▶ Review (dev-reviewer)
+```
+
+Designed to work across **any engineering domain** — backend, frontend, data engineering, infrastructure/DevOps, CLI tools, or full-stack monorepos — by adapting automatically to each repository's own `SPEC`, `AGENTS.md` / `CLAUDE.md`, `GIT_GUIDE.md`, domain guides, and ADR conventions.
 
 ---
 
-## Included Components
+## Why 3 Core Phases?
 
-- **Skills**
-  - `/dev-workflow` — Orchestrates `Plan -> Execute (Phase-by-Phase with Smart Hybrid Executor Reuse) -> Review (once at completion) -> Release Gate` with persisted `Base ref` resume support, dirty-tree protection, structured Phase handoffs, and Step 5 Release/Archive checklist.
-  - `/dev-git` — Lightweight, repo-aware git discipline skill (`Repo GIT_GUIDE.md > dev-git`) covering branching, local pre-commit secret/diff checks, anti-data-in-git, atomic Conventional Commits, and no-evidence-destruction failure rules.
-- **Subagents**
-  - `dev-planner` — Reads existing repo SPEC (strictly read-only), guides (including cross-domain overlapping guides), and codebase; clarifies gaps one question at a time in chat with Context + Options A–D; outputs `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs (Compact or Full scale).
-  - `dev-executor` — Executes strictly one Phase at a time, Task-by-Task, with Smart Hybrid Reuse (Delta Guide Read + Cross-Domain Safety Net), Lazy-Loaded conditional skills (`debugging-and-error-recovery` only on failure, `documentation-and-adrs` only on final Phase), `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, max 3 debug retries, atomic commits, and Mandatory ADR Gate.
-  - `dev-reviewer` — Runs once after 100% of implementation checklists are `[x]` across `<base_ref>...HEAD` + uncommitted changes; performs a unified 5-axis Phase A Read-Only Audit (Spec Traceability, Security, `ponytail-review`, Anti-Weakening, Guides + ADR Lifecycle) and optional Phase B minimal auto-fix (max 2 rounds).
+Adding 7–9 rigid phases slows iteration, burns cold-start tokens, and loses context across handoffs. Instead, **General Developer Workflow** keeps a crisp **3-phase core** while folding specialized discipline cleanly inside each role:
 
-## Execution Modes
+- **`dev-planner` (Plan):** Reads existing repo `SPEC` (strictly read-only), guides, ADRs, and codebase; clarifies gaps one question at a time in chat (`Context -> Question -> Options A–D`); drafts `Status: Proposed` ADRs for expensive-to-reverse decisions; outputs Compact or Full `tasks/plan.md` + `tasks/todo.md`.
+- **`dev-executor` (Execute):** Runs Phase-by-Phase and Task-by-Task with Smart Hybrid Executor Reuse (Delta Guide Read + Cross-Domain Safety Net), Lazy-Loaded conditional skills, `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, bounded root-cause debugging (max 3 retries), atomic commits (`Repo GIT_GUIDE.md > dev-git`), and a Mandatory ADR Gate on the final implementation Phase.
+- **`dev-reviewer` (Review):** Runs once at feature completion across `<base_ref>...HEAD` + uncommitted changes; performs a unified 5-axis Phase A Read-Only Audit (**Spec & Acceptance Criteria Traceability**, **Security**, **`ponytail-review` Non-Security**, **Anti-Weakening**, **Guide Compliance & ADR Lifecycle**) plus optional Phase B minimal auto-fix (max 2 rounds).
+- **`/dev-git` (Git Discipline):** Lightweight, repo-aware git skill (`Repo GIT_GUIDE.md > dev-git`) covering safe branching, local staged-diff & secret checks, anti-data-in-git, atomic Conventional Commits, and no-evidence-destruction failure rules.
+
+---
+
+## Execution Modes (`/dev-workflow`)
 
 | Mode | Trigger | Behavior |
 |---|---|---|
@@ -33,7 +40,7 @@ End-to-end development orchestration bundle for **Antigravity** and **Claude Cod
 
 ## Precedence Hierarchy
 
-When instructions across documents or skills conflict, `dev-workflow` enforces one strict hierarchy (without modifying third-party skill files):
+When instructions across project documents or third-party skills conflict, `dev-workflow` enforces one strict hierarchy — **without modifying any upstream third-party skill files**:
 
 ```text
 Repo SPEC (read-only) > Repo Guides (AGENTS.md, GIT_GUIDE.md, docs/guide/*) > dev-workflow / dev-git contracts > Underlying generic skills
@@ -43,7 +50,7 @@ Repo SPEC (read-only) > Repo Guides (AGENTS.md, GIT_GUIDE.md, docs/guide/*) > de
 
 ## Required Third-Party Supporting Skills
 
-`dev-workflow` builds on **10 third-party skills** from 3 upstream repositories. None of those upstream files are modified — conflict resolution is enforced inside `dev-workflow`.
+`dev-workflow` orchestrates **10 third-party skills** from 3 open-source upstream repositories. **None of those upstream files are bundled, copied, or redistributed in this repository** — install them directly from their original authors below:
 
 | # | Skill Name | Used By | Upstream Repository |
 |---|---|---|---|
@@ -52,27 +59,27 @@ Repo SPEC (read-only) > Repo Guides (AGENTS.md, GIT_GUIDE.md, docs/guide/*) > de
 | 3 | `planning-and-task-breakdown` | `dev-planner` *(methodology only)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | 4 | `documentation-and-adrs` | `dev-planner`, `dev-executor`, `dev-reviewer` *(ADR lifecycle)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | 5 | `incremental-implementation` | `dev-executor` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 6 | `debugging-and-error-recovery` | `dev-executor` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
+| 6 | `debugging-and-error-recovery` | `dev-executor` *(lazy-loaded on failure)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | 7 | `security-and-hardening` | `dev-reviewer` *(pattern catalog only)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | 8 | `ponytail` | `dev-executor` *(level `full`)* | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 | 9 | `ponytail-review` | `dev-reviewer` *(non-security only)* | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
 | 10 | `security-audit` | `dev-reviewer` *(guidance mode)* | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
 
-### Installing Third-Party Skills on a New Computer
+### Installing Third-Party Skills
 
-1. **Addy Osmani `agent-skills`** *(provides skills #1–7)*:
+1. **Addy Osmani `agent-skills`** *(skills #1–7)*:
    - Antigravity: `agy plugin install https://github.com/addyosmani/agent-skills`
-   - Claude Code / generic skills CLI: `npx skills add addyosmani/agent-skills -g` (or install as Claude Code plugin from `addyosmani/agent-skills`)
-2. **Ponytail** *(provides `ponytail` and `ponytail-review`, #8–9)*:
+   - Claude Code / generic skills CLI: `npx skills add addyosmani/agent-skills -g`
+2. **Ponytail** *(skills #8–9)*:
    - `npx skills add DietrichGebert/ponytail -g`
-3. **Cloudflare Security Audit** *(provides `security-audit`, #10)*:
+3. **Cloudflare Security Audit** *(skill #10)*:
    - `npx skills add cloudflare/security-audit-skill -g`
 
-> **Note on `antislop` (optional, NOT required):** If you also install [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) for frontend/UI work, keep its always-on plugin rule **disabled** so it does not interrupt `/dev-workflow` (especially `autopilot` mode). Invoke `/antislop` manually only when working on UI/copy.
+> **Note on `antislop` (optional, NOT required):** If you also install [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) for UI/frontend work, keep its always-on plugin rule **disabled** so it does not interrupt `/dev-workflow` (especially `autopilot` / `overnight` modes). Invoke `/antislop` manually only when needed.
 
 ---
 
-## Setup on a New Computer
+## Installation & Setup
 
 ### 1. Clone this repository
 
@@ -81,7 +88,7 @@ git clone https://github.com/Ardiyanto24/dev-workflow.git
 cd dev-workflow
 ```
 
-### 2. Install `dev-workflow` and check all dependencies
+### 2. Install and verify all dependencies
 
 **Windows (PowerShell):**
 
@@ -123,8 +130,6 @@ cd dev-workflow
 ./scripts/check-deps.sh claude
 ```
 
-The checker verifies all core `dev-workflow` files **and** all 10 required third-party skills, flagging any `[MISSING]` skill with its upstream repository URL.
-
 ---
 
 ## Repository Layout
@@ -133,6 +138,7 @@ The checker verifies all core `dev-workflow` files **and** all 10 required third
 dev-workflow/
 ├── assets/
 │   └── banner.jpg                           # GitHub README header banner
+├── LICENSE                                  # MIT License
 ├── plugin.json                              # Antigravity plugin manifest
 ├── README.md
 ├── agents/                                  # Antigravity subagents
@@ -169,3 +175,10 @@ dev-workflow/
     ├── check-deps.ps1                       # Windows prerequisite checker
     └── check-deps.sh                        # macOS/Linux prerequisite checker
 ```
+
+---
+
+## Credits & License
+
+- Built to orchestrate and harmonize open-source engineering skills created by [Addy Osmani (`agent-skills`)](https://github.com/addyosmani/agent-skills), [Dietrich Gebert (`ponytail`)](https://github.com/DietrichGebert/ponytail), and [Cloudflare (`security-audit-skill`)](https://github.com/cloudflare/security-audit-skill). All third-party skills remain the property of their respective authors and are installed separately from their upstream repositories.
+- This repository is licensed under the [MIT License](./LICENSE).

@@ -1,8 +1,13 @@
 {
   "name": "dev-workflow",
   "version": "2.2.0",
-  "description": "End-to-end development workflow plugin for Claude Code featuring /dev-workflow, /dev-git, and conflict-resolved subagents (dev-planner, dev-executor, dev-reviewer) with persisted resume support, anti-weakening gates, and full ADR lifecycle.",
+  "description": "General Developer Workflow for Claude Code — domain-agnostic end-to-end orchestration across three core phases (Plan -> Execute -> Review) with /dev-workflow, /dev-git, conflict-resolved subagents, anti-weakening gates, full ADR lifecycle, and overnight mode.",
+  "author": {
+    "name": "Ardiyanto",
+    "url": "https://github.com/Ardiyanto24"
+  },
   "repository": "https://github.com/Ardiyanto24/dev-workflow",
+  "license": "MIT",
   "agents": "./agents",
   "skills": "./skills"
 }
