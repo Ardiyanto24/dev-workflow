@@ -20,7 +20,7 @@ if ($Target -in @('all', 'antigravity')) {
   $agyDst = Join-Path $env:USERPROFILE '.gemini\config\plugins\dev-workflow'
   Write-Host "Installing Antigravity plugin -> $agyDst" -ForegroundColor Cyan
   New-Item -ItemType Directory -Force -Path $agyDst | Out-Null
-  robocopy $repoRoot $agyDst /MIR /XD .git claude-code scripts /XF .gitignore /NFL /NDL /NJH /NJS /NC /NS | Out-Null
+  robocopy $repoRoot $agyDst /MIR /XD .git assets claude-code scripts /XF .gitignore .gitattributes /NFL /NDL /NJH /NJS /NC /NS | Out-Null
   if ($LASTEXITCODE -ge 8) { throw "Antigravity install failed (robocopy exit $LASTEXITCODE)" }
   Write-Host "  [OK] Antigravity plugin synced." -ForegroundColor Green
 }

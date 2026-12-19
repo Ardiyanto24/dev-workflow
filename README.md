@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/banner.jpg" alt="dev-workflow v2.2 — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
+</p>
+
 # Dev Workflow Plugin (`dev-workflow` v2.2.0)
 
 End-to-end development orchestration bundle for **Antigravity** and **Claude Code**, coordinating three isolated, conflict-resolved subagents (**`dev-planner`**, **`dev-executor`**, **`dev-reviewer`**) plus the lightweight **`/dev-git`** discipline skill.
@@ -127,6 +131,8 @@ The checker verifies all core `dev-workflow` files **and** all 10 required third
 
 ```text
 dev-workflow/
+├── assets/
+│   └── banner.jpg                           # GitHub README header banner
 ├── plugin.json                              # Antigravity plugin manifest
 ├── README.md
 ├── agents/                                  # Antigravity subagents
