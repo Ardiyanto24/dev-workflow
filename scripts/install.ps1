@@ -32,11 +32,13 @@ if ($Target -in @('all', 'claude')) {
   New-Item -ItemType Directory -Force -Path (Join-Path $ccHome 'agents') | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $ccHome 'skills\dev-workflow\references') | Out-Null
   New-Item -ItemType Directory -Force -Path (Join-Path $ccHome 'skills\dev-git') | Out-Null
+  New-Item -ItemType Directory -Force -Path (Join-Path $ccHome 'skills\roadmap-builder') | Out-Null
 
   Copy-Item (Join-Path $ccSrc 'agents\dev-*.md') (Join-Path $ccHome 'agents\') -Force
   Copy-Item (Join-Path $ccSrc 'skills\dev-workflow\SKILL.md') (Join-Path $ccHome 'skills\dev-workflow\SKILL.md') -Force
   Copy-Item (Join-Path $ccSrc 'skills\dev-workflow\references\*') (Join-Path $ccHome 'skills\dev-workflow\references\') -Force
   Copy-Item (Join-Path $ccSrc 'skills\dev-git\SKILL.md') (Join-Path $ccHome 'skills\dev-git\SKILL.md') -Force
+  Copy-Item (Join-Path $ccSrc 'skills\roadmap-builder\SKILL.md') (Join-Path $ccHome 'skills\roadmap-builder\SKILL.md') -Force
   Write-Host "  [OK] Claude Code agents & skills synced." -ForegroundColor Green
 }
 

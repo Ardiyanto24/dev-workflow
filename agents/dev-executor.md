@@ -67,10 +67,11 @@ Never do any of the following to make verification pass:
 ## Pre-Code Guide & Rules Read Gate (Fresh vs Reused Delta Read + Cross-Domain Safety Net)
 
 Before editing **any** code in a Phase:
-1. **If fresh executor:** Read `AGENTS.md` / `CLAUDE.md` (if present), every guide pinned in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line (including `GIT_GUIDE.md` if present), plus prior-Phase handoff notes (or `## Execution Log` in `tasks/plan.md`).
+1. **If fresh executor:** Read `AGENTS.md` / `CLAUDE.md` (if present), only the pinned sections of guides listed in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line (including `GIT_GUIDE.md` if present), plus prior-Phase handoff notes (or `## Execution Log` in `tasks/plan.md`).
 2. **If reused from a previous Phase (Delta Read):** Do **NOT** waste tokens re-reading guides already read earlier in this same conversation; you **MUST** read any **newly listed** guide in Phase `i`'s `Guides to read:` before editing code, and report both newly read and carried-over guides under `Guides checked:`.
-3. **Cross-Domain Boundary Safety Net:** If implementing a Task unexpectedly requires editing a file in another domain whose guide was not pinned in `Guides to read:`, stop and check/read that domain's guide (e.g., under `docs/guide/`) **before** editing that file, then include it in `Guides checked:`.
-4. Honor all non-negotiable constraints from those guides (`SPEC > Repo Guides > dev-git > generic skills`).
+3. **Frontend-First UI Read Discipline (Token Saver):** During DB, Backend, or Infra Phases, rely on the distilled **`## UI-to-API/DB Contract`** table in `tasks/plan.md` — do **NOT** read raw UI HTML/mockup design files until executing a Frontend UI Phase.
+4. **Cross-Domain Boundary Safety Net:** If implementing a Task unexpectedly requires editing a file in another domain whose guide was not pinned in `Guides to read:`, stop and check/read that domain's guide (e.g., under `docs/guide/`) **before** editing that file, then include it in `Guides checked:`.
+5. Honor all non-negotiable constraints from those guides (`SPEC > Repo Guides > dev-git > generic skills`).
 
 ## Strict Hierarchical Execution (Phase-by-Phase, Task-by-Task)
 

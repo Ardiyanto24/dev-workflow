@@ -24,11 +24,12 @@ if [[ "$TARGET" == "all" || "$TARGET" == "claude" ]]; then
   CC_SRC="$REPO_ROOT/claude-code"
   CC_HOME="$HOME/.claude"
   echo "Installing Claude Code agents & skills -> $CC_HOME"
-  mkdir -p "$CC_HOME/agents" "$CC_HOME/skills/dev-workflow/references" "$CC_HOME/skills/dev-git"
+  mkdir -p "$CC_HOME/agents" "$CC_HOME/skills/dev-workflow/references" "$CC_HOME/skills/dev-git" "$CC_HOME/skills/roadmap-builder"
   cp "$CC_SRC/agents"/dev-*.md "$CC_HOME/agents/"
   cp "$CC_SRC/skills/dev-workflow/SKILL.md" "$CC_HOME/skills/dev-workflow/"
   cp "$CC_SRC/skills/dev-workflow/references"/* "$CC_HOME/skills/dev-workflow/references/"
   cp "$CC_SRC/skills/dev-git/SKILL.md" "$CC_HOME/skills/dev-git/"
+  cp "$CC_SRC/skills/roadmap-builder/SKILL.md" "$CC_HOME/skills/roadmap-builder/"
   echo "  [OK] Claude Code agents & skills synced."
 fi
 

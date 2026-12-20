@@ -63,6 +63,7 @@ if ($Target -in @('all', 'antigravity')) {
     @{ Label = 'plugin: dev-workflow/plugin.json';         Path = (Join-Path $agyPlugin 'plugin.json') },
     @{ Label = 'skill:  dev-workflow';                     Path = (Join-Path $agyPlugin 'skills\dev-workflow\SKILL.md') },
     @{ Label = 'skill:  dev-git';                          Path = (Join-Path $agyPlugin 'skills\dev-git\SKILL.md') },
+    @{ Label = 'skill:  roadmap-builder';                  Path = (Join-Path $agyPlugin 'skills\roadmap-builder\SKILL.md') },
     @{ Label = 'agent:  dev-planner';                      Path = (Join-Path $agyPlugin 'agents\dev-planner.md') },
     @{ Label = 'agent:  dev-executor';                     Path = (Join-Path $agyPlugin 'agents\dev-executor.md') },
     @{ Label = 'agent:  dev-reviewer';                     Path = (Join-Path $agyPlugin 'agents\dev-reviewer.md') }
@@ -116,6 +117,7 @@ if ($Target -in @('all', 'claude')) {
   $coreItems = @(
     @{ Label = 'skill:  dev-workflow';                     Path = (Join-Path $ccBase 'skills\dev-workflow\SKILL.md') },
     @{ Label = 'skill:  dev-git';                          Path = (Join-Path $ccBase 'skills\dev-git\SKILL.md') },
+    @{ Label = 'skill:  roadmap-builder';                  Path = (Join-Path $ccBase 'skills\roadmap-builder\SKILL.md') },
     @{ Label = 'agent:  dev-planner';                      Path = (Join-Path $ccBase 'agents\dev-planner.md') },
     @{ Label = 'agent:  dev-executor';                     Path = (Join-Path $ccBase 'agents\dev-executor.md') },
     @{ Label = 'agent:  dev-reviewer';                     Path = (Join-Path $ccBase 'agents\dev-reviewer.md') }

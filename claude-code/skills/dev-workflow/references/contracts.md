@@ -8,40 +8,50 @@ Single source of truth for file layouts, handoff payloads, and audit report form
 
 Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the sole checkbox ledger).
 
+**Token Discipline (`Pointer > Prose`):**
+- Cite `SPEC §X` / `GUIDE §Y` by short pointers — **NEVER** copy or paraphrase paragraphs that already live in `SPEC` or `GUIDE`.
+- Target length: **Compact Plan `<= 40` lines (~2–3 KB)** for `<= 6` Tasks or scaffolding/CI/config/simple CRUD; **Full Plan `<= 80` lines (~4–6 KB)**.
+
 ```markdown
-# Implementation Plan: <Feature / Task Title>
+# Implementation Plan: <FX / Feature Title>
 
 - **Base ref:** `<branch-name> (<short-sha>)`
-- **Workflow mode:** `semi-auto | autopilot | manual | quick | plan`
+- **Workflow mode:** `semi-auto | autopilot | manual | quick | plan | overnight`
 - **Plan scale:** `Compact | Full`
-- **SPEC source(s):** `<exact repo SPEC file path(s), read-only>`
+- **SPEC / ROADMAP pointer(s):** `<exact file path + §section / line range, read-only>`
 
 ## Objective & Success Criteria
-- <1-paragraph summary distilled from the existing SPEC and clarified intent>
+- <2-3 crisp sentences distilled from SPEC/ROADMAP>
 - **Success criteria:**
   - <Concrete, testable condition 1>
   - <Concrete, testable condition 2>
 
+## UI-to-API/DB Contract *(Frontend-First / UI-facing `FX` ONLY — omit for non-UI)*
+*(Distilled ONCE by `dev-planner` from agreed UI design files so DB/Backend executors and `dev-reviewer` do NOT re-read raw HTML/mockup files)*
+| UI Screen / Action | Required API / Endpoint | Required DB Fields / Tables | Status (`SPEC` \| `[UI-GAP]`) |
+|---|---|---|---|
+| `<file.html> -> <action>` | `<METHOD /path>` | `<table.col>` | `SPEC` or `[UI-GAP] additive` |
+
 ## Boundaries
-- **Always:** <non-negotiable requirements>
-- **Ask first:** <changes requiring explicit human confirmation>
+- **Always:** <concise non-negotiables>
+- **Ask first:** <changes requiring human confirmation>
 - **Never:** <hard prohibitions>
 - **Out of scope:** <explicit non-goals>
 
 ## Applicable Guides & Rules
-- **Precedence:** `SPEC (read-only) > Repo Guides > dev-workflow / dev-git > Generic skills`
-- `<path/to/GUIDE.md>` (§X, §Y) — <key non-negotiable constraints distilled>
+- **Precedence:** `SPEC (read-only) > Repo Guides > dev-workflow / dev-git > Generic skills` *(if Frontend-First: agreed UI designs drive user-facing completeness; missing API/DB mappings are added additively per Guides)*
+- `<path/to/GUIDE.md>` (§X, §Y) — <1-line non-negotiable summary>
 
 ## Architecture Decisions
 - Existing ADRs: `<path/to/ADR-NNN.md>` (or `none`)
 - Drafted Proposed ADRs: `<path/to/ADR-NNN-<slug>.md>` (`Status: Proposed`)
-  *(or `ADRs: none (<concrete reason why no expensive-to-reverse decision occurred>)`)*
+  *(or `ADRs: none (<concrete reason>)`)*
 
 ## Clarifications, Decisions & Assumptions
-*(Record confirmed manual clarifications, autopilot self-interview decisions, and minor technical assumptions)*
+*(Confirmed manual clarifications, autopilot decisions, or minor assumptions — 1 line each)*
 - <Decision / clarification / assumption + rationale>
 
-## Risks & Mitigations
+## Risks & Mitigations *(Omit in Compact Plan if risks are routine)*
 | Risk | Impact | Mitigation |
 |---|---|---|
 | <Risk> | High / Med / Low | <Concrete mitigation> |
@@ -56,6 +66,8 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 
 Always create `tasks/todo.md` even if the repository also tracks issues in an external tool (reference external issue IDs in `tasks/plan.md`).
 
+- **Concise Task Sizing (`6–10` lines per Task):** 1–2 crisp description sentences, 2–3 short acceptance bullets, exact verification command(s). Never repeat long SPEC paragraphs already linked in `tasks/plan.md`.
+- **Map `[FX.1..k]` slices to `Phase 1..k`** when executing an `FX` work block.
 - **NEVER** include `- [ ] Review with human before proceeding` in intermediate Checkpoints (it breaks automated Phase-by-Phase execution).
 - Every `Verification` item must be a concrete command (CLI test/lint/typecheck/build) or verifiable check.
 - Place all post-review release steps strictly under `## Post-Review Release & Archive` at the bottom.

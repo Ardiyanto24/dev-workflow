@@ -1,59 +1,53 @@
 # Overnight Multi-Feature Mode (`overnight-prep` & `overnight`)
 
-Runbook for unattended multi-feature execution (e.g., `F3.1 -> F3.2 -> F3.3`) while preserving human control over architectural decisions, stacked local branch safety, and zero remote mutations until morning review.
+Runbook for unattended multi-block execution (e.g., `F1 -> F2`, or `F4 -> F5 -> F6`) with **FX-level cycle batching**, **`dev-planner` reuse**, **section-scoped reading**, stacked local branch safety, and zero remote mutations until morning review.
 
-> **Why 2 Stages?** Downstream features (like `F3.2`) depend on the **actual code, column names, macros, and ADRs** produced by upstream features (`F3.1`). Writing detailed `todo.md` checklists before `F3.1` is coded creates stale guesses. Instead, **`overnight-prep`** locks only high-level SPEC/design decisions before bed, while **`overnight`** runs **Just-in-Time `dev-planner`** for each feature *immediately after* its predecessor finishes!
+> **Why `FX`-Level Cycles + 2 Stages?**
+> 1. **Right-sized cycles (`1 FX = 1 Plan -> Execute -> Review`):** Running a full 3-subagent cycle for tiny 4–5 task `[FX.Y]` slices wastes massive cold-start tokens. In `overnight`, each queue item is a cohesive **`FX` Work Block (~6–16 Tasks)** whose `[FX.1]..[FX.k]` slices become `Phase 1..k` inside ONE `tasks/todo.md`, reviewed ONCE at the end of `FX`. *(Only split a single `[FX.Y]` into its own queue item if it alone exceeds ~14–16 Tasks; auto-batch tiny 3–5 task slices into one `FX` cycle.)*
+> 2. **2 Stages (`Decision Lock` + `Just-in-Time Planning`):** Downstream blocks (`F5`) depend on actual code, schemas, and ADRs produced by upstream blocks (`F4`). **`overnight-prep`** locks only high-level decisions before bed into a **lean `<= 3 KB` brief**, while **`overnight`** plans each `FX` Just-in-Time right after its predecessor finishes.
 
 ---
 
 ## Stage 1: `overnight-prep` (Pre-Bed Decision Lock — 10–15 min Awake)
 
-Trigger: `/dev-workflow overnight-prep <feature1, feature2, ...>`
+Trigger: `/dev-workflow overnight-prep <F1, F2, ...>`
 
 ### Procedure
 1. **Preflight:** Verify clean working tree (Dirty-Tree Guard), active integration branch (`staging` if present, else `main`), and confirm no conflicting active `tasks/todo.md`.
-2. **Read Permanent Truths Across Queue:** Read the repository's `ROADMAP`, `SPEC` files (read-only), existing ADRs, and domain-relevant guides (`AGENTS.md`, `GIT_GUIDE.md`, `docs/guide/*`) for every feature in the requested queue.
-3. **Do NOT Write Detailed Downstream Plans Yet:** Do **not** generate `tasks/todo.md` for `feature2..N` whose predecessor code does not exist yet.
+2. **Section-Scoped Discovery Across Queue:**
+   - Read `ROADMAP.md`'s **Execution Index / TOC** first, then read **ONLY the line ranges** covering the requested `FX` blocks (NEVER dump a 900-line roadmap repeatedly).
+   - Read only the pinned `SPEC §` sections, existing ADRs, and domain-relevant guides for those `FX` blocks.
+   - Verify right-sizing: if the user listed tiny 3–5 task `[FX.Y]` items (e.g. `F1.1, F1.2, F1.3`), propose grouping them into **one `FX` queue item (`F1`, Phases 1–3)**; if one `[FX.Y]` alone exceeds ~14–16 Tasks, keep it as its own queue item.
+3. **Do NOT Write Detailed Downstream Plans Yet:** Never generate `tasks/todo.md` for downstream items whose predecessor code does not exist yet.
 4. **Focused Human-Decision Interview (1 Question at a Time in Plain Chat):**
-   - Identify ONLY high-level SPEC, contract, scope, or expensive-to-reverse architectural ambiguities across `feature1..N`.
-   - Ask **strictly one question at a time** in plain chat using `dev-planner`'s format: **Context / Why** (naming which feature in the queue) -> **Question** -> **Options A–C/D (+ Recommendation)**. Never use `ask_question` / `AskUserQuestion`.
-5. **Write `tasks/overnight_brief.md`:** Save all locked decisions using the template below, then **stop cleanly** and hand back to the user so they can review the brief and launch `/dev-workflow overnight` when ready to sleep.
-   - Remind the user of unattended terminal readiness (see **Platform Unattended Tips** at bottom).
+   - Ask ONLY about high-level SPEC, contract, scope, or expensive-to-reverse decisions across the queue.
+   - Format: **Context / Why** (naming which `FX`) -> **Question** -> **Options A–C/D (+ Recommendation)**. Never use `ask_question` / `AskUserQuestion`.
+5. **Write Lean `tasks/overnight_brief.md` (`<= 3 KB` Hard Diet):**
+   - **FORBIDDEN in `overnight_brief.md`:** Do NOT duplicate SPEC paragraphs, file trees, SQL schemas, or long acceptance criteria (those belong in `plan.md`/`todo.md` at Just-in-Time planning — never double-write!).
+   - Keep `tasks/overnight_brief.md` strictly to: (a) 5-line `Environment Snapshot`, (b) `FX` Queue with `ROADMAP.md` line/section pointers, (c) Locked Decisions `D1..Dn` (1–2 lines each), and (d) 3-line Guardrails.
+   - Stop cleanly and remind the user of unattended terminal readiness (see **Platform Unattended Tips**).
 
-### `tasks/overnight_brief.md` Template
+### Lean `tasks/overnight_brief.md` Template (`<= 3 KB`)
 
 ```markdown
 # Overnight Decision Brief: <Milestone / Queue Title>
 
-- **Created:** `<YYYY-MM-DD HH:MM>`
-- **Start Base Branch:** `<staging | main> (<short-sha>)`
-- **Branch Strategy:** Stacked Local Branches (`100% local — ZERO git push / PR / merge / prod commands`)
-- **Blocker Policy:** Halt queue cleanly on unresolved blocker or Tier 3 Red-Line ambiguity (preserve all completed upstream branches)
+- **Created:** `<YYYY-MM-DD HH:MM>` | **Start Base:** `<staging|main> (<short-sha>)`
+- **Branching:** Stacked Local Branches (`100% local — ZERO push/PR/merge/tags`)
+- **Env Snapshot:** `<OS/shell; key tool versions; local Docker/DB notes — max 4 lines>`
 
-## Feature Queue & Dependencies
-1. `<F3.1>` — `<short goal>` (branch: `feat/<slug-1>`, depends on: `<staging|main>`)
-2. `<F3.2>` — `<short goal>` (branch: `feat/<slug-2>`, depends on: `feat/<slug-1>`)
-3. `<F3.3>` — `<short goal>` (branch: `feat/<slug-3>`, depends on: `feat/<slug-2>`)
+## FX Execution Queue (1 FX = 1 Plan -> Execute -> Review Cycle)
+1. **`F1`** (`F1.1–F1.3` as Phases 1–3) — branch `feat/f1-...` | depends: `staging` | pointers: `ROADMAP.md:L193-208`, `PROJECT_SPEC §2`, `GIT_GUIDE §1,§4`
+2. **`F2`** (`F2.1–F2.2` as Phases 1–2) — branch `feat/f2-...` | depends: `feat/f1-...` | pointers: `ROADMAP.md:L209-219`, `BACKEND_SPEC §1,§3`, `DATABASE_SPEC §1`
 
-## Locked Decisions per Feature
+## Locked Decisions (1–2 lines each — NO duplicated SPEC prose)
+- **D1 (`F1`, Option A):** <decision + 1-line rationale>
+- **D2 (`F2`, Option B):** <decision + 1-line rationale>
 
-### 1. `<F3.1>`
-- **SPEC source(s):** `<paths, read-only>`
-- **Locked Decisions:**
-  - **D1 (Confirmed — Option B):** <decision + rationale>
-- **Expected Outputs for Downstream:** <key modules, tables, macros, or contracts F3.2 will build on>
-- **Explicit Out of Scope:** <non-goals>
-
-### 2. `<F3.2>`
-- **SPEC source(s):** `<paths, read-only>`
-- **Locked Decisions:**
-  - **D1 (Confirmed — Option A):** <decision + rationale>
-- **Expected Outputs for Downstream:** <...>
-- **Explicit Out of Scope:** <...>
-
-## Overnight Guardrails
-- Allowed autonomously: local branch creation, local atomic commits, local tests/linters/Docker/DB, `dev-reviewer` autopilot fixes, and local archiving of completed `tasks/{plan,todo}.md` to `tasks/archive/`.
-- Strictly forbidden overnight: `git push`, opening/merging PRs, pushing release tags, `terraform apply`, production DB/DWH mutations, or modifying existing files in `tasks/archive/`.
+## Guardrails
+- Allowed locally: stacked branches, explicit path-scoped atomic commits (never commit `tasks/`), local tests/Docker, `dev-reviewer` autopilot fixes (max 2 rounds), local archive to `tasks/archive/` after `Verdict: Ship.`.
+- Strictly forbidden: `git push`, PR create/merge, `git tag`, prod commands, or editing existing files in `tasks/archive/`.
+- Blocker policy: Halt cleanly on Tier 3 Red-Line, 3 failed debug retries, or unresolved `Must fix` after 2 review rounds (preserve all prior completed branches).
 ```
 
 ---
@@ -62,50 +56,47 @@ Trigger: `/dev-workflow overnight-prep <feature1, feature2, ...>`
 
 Trigger:
 - `/dev-workflow overnight` *(reads `tasks/overnight_brief.md`)*
-- `/dev-workflow overnight <feature1, feature2, ...>` *(no-brief direct mode: runs Just-in-Time `dev-planner` with 3-Tier Decision Guardrails)*
+- `/dev-workflow overnight <F1, F2, ...>` *(no-brief direct mode with 3-Tier Decision Guardrails)*
 
-### Hard Overnight Safety Invariants
+### Hard Overnight Safety & Token-Efficiency Invariants
 1. **100% Local Only:** NEVER execute `git push`, open/merge PRs, push release tags, modify remotes, or run live production commands.
-2. **Stacked Local Branches (Clean Per-Feature Diffs):**
-   - Feature 1 branches from the integration branch (`staging` if present, else `main`), with `Base ref: <parent> (<sha>)`.
-   - Each dependent Feature `k` branches directly from Feature `k-1`'s finished local branch (`Base ref: <feat-k-1-branch> (<sha>)`), ensuring `dev-reviewer` audits ONLY Feature `k`'s true incremental diff (`<base_ref>...HEAD`) and each feature stays independently reviewable/revertible in the morning.
-3. **Never Guess on Tier 3 Red-Lines:** Apply the **3-Tier Decision Guardrails** below whenever an unforeseen ambiguity arises during Just-in-Time planning.
-4. **Local-Only Inter-Feature Archive:** After Feature `k` passes `dev-reviewer` with `Verdict: Ship.`, immediately archive Feature `k`'s `tasks/plan.md` & `tasks/todo.md` locally into `tasks/archive/` (matching existing archive naming convention; never modify/delete prior archive files; never `git push`) so `tasks/` is clean for Feature `k+1`.
-5. **Halt-on-Blocker Preservation:** If Feature `k` halts (Tier 3 Red-Line, `dev-executor` exhausting 3 debug retries, or `dev-reviewer` leaving unresolved `Must fix` after 2 rounds), **stop the queue immediately** — leave Feature `k`'s working tree evidence preserved on its branch, keep Features `1..k-1` 100% clean on their branches, write/update `tasks/overnight_report.md`, and end cleanly.
+2. **Stacked Local Branches (Per `FX` Cycle):**
+   - Queue item 1 branches from integration branch (`staging` if present, else `main`), `Base ref: <parent> (<sha>)`.
+   - Dependent item `k` branches from item `k-1`'s finished branch (`Base ref: <feat-k-1-branch> (<sha>)`), so `dev-reviewer` audits ONLY item `k`'s incremental diff once at the end of `FX`.
+3. **Smart `dev-planner` Reuse (Same Milestone `MX`):**
+   - Reuse the **same `dev-planner`** (`send_message` in Antigravity / `resume` in Claude Code) for up to **2–3 consecutive `FX` items within the same Milestone `MX`** so `AGENTS.md`, core guides, and `overnight_brief.md` stay warm in cache!
+   - Spawn a **fresh `dev-planner`** when switching Milestones (`M0 -> M1`), after 3 consecutive `FX` items, or after a `TIER_3_HALT`.
+4. **Section-Scoped Pointers Only:** Pass exact `ROADMAP.md` line ranges + pinned `SPEC §` / UI pointers from `overnight_brief.md` to `dev-planner`, `dev-executor`, and `dev-reviewer` so NO subagent reads an entire 900-line roadmap or raw unrelated SPEC chapters.
+5. **Never Guess on Tier 3 Red-Lines:** Apply the **3-Tier Decision Guardrails** below whenever an unforeseen ambiguity arises during Just-in-Time planning.
+6. **Local-Only Inter-Cycle Archive:** After item `k` finishes `dev-reviewer` with `Verdict: Ship.`, archive item `k`'s `tasks/plan.md` & `tasks/todo.md` locally into `tasks/archive/` (matching existing naming convention; never edit prior archive files; never `git push`) so `tasks/` is clean for item `k+1`.
+7. **Halt-on-Blocker Preservation:** If item `k` halts, stop the queue immediately, preserve item `k`'s working tree evidence on its branch, keep items `1..k-1` clean on their branches, update `tasks/overnight_report.md`, and end cleanly.
 
 ### 3-Tier Decision Guardrails (For Unforeseen or No-Brief Ambiguities)
 
 | Tier | Condition | Required Overnight Action |
 |---|---|---|
-| **Tier 1 — Standard / Reversible** | Clear answer implied by `SPEC > Repo Guides > Existing ADRs`, or easily reversible local engineering choice. | Self-decide, log under `## Clarifications, Decisions & Assumptions` (and `Proposed` ADR if expensive-to-reverse), and **proceed**. |
-| **Tier 2 — Bounded Ambiguity** | Two reasonable options exist, neither contradicts SPEC/ADRs, and the choice is additive, conservative, and reversible without data/security/PII risk. | Pick the **safest, most conservative, reversible** option, tag it **`[NEEDS MORNING CONFIRMATION]`** in `tasks/plan.md` AND `tasks/overnight_report.md`, and **proceed**. |
+| **Tier 1 — Standard / Reversible** | Clear answer implied by `SPEC > Repo Guides > Existing ADRs`, or easily reversible local engineering choice. | Self-decide, log 1 line under `## Clarifications, Decisions & Assumptions` (+ `Proposed` ADR if expensive-to-reverse), and **proceed**. |
+| **Tier 2 — Bounded Ambiguity** | Two reasonable options exist, neither contradicts SPEC/ADRs, and the choice is additive, conservative, and reversible without data/security/PII risk. | Pick the **safest, most conservative, reversible** option, tag **`[NEEDS MORNING CONFIRMATION]`** in `tasks/plan.md` AND `tasks/overnight_report.md`, and **proceed**. |
 | **Tier 3 — Red-Line Hard Stop** | Contradicts SPEC or `Accepted` ADR; requires live secrets/prod credentials/`git push`/`terraform apply`/destructive action; or involves irreversible business/financial/PII/security contract ambiguity absent from SPEC. | **NEVER guess.** Return `TIER_3_HALT` with **Context / Why + Question + Options A–D**, record it in `tasks/overnight_report.md`, and **halt the queue safely**. |
 
-### Queue Execution Loop (Per Feature `k` in Order)
+### Queue Execution Loop (Per `FX` Cycle `k` in Order)
 
-Initialize `tasks/overnight_report.md` before Feature 1 starts and update it after every feature completes or halts:
+Initialize `tasks/overnight_report.md` before item 1 starts and update it after every `FX` completes or halts:
 
-1. **Branch Setup (`k`):**
-   - Confirm clean working tree from previous step.
-   - Determine parent ref: `<integration_branch>` for `k = 1`, or `<feat-(k-1)-branch>` for dependent `k > 1`.
-   - Record `<base_ref>` (`<parent-branch> (<short-sha>)`) before creating Feature `k`'s branch.
-2. **Just-in-Time Planning (`dev-planner` in `autopilot` mode):**
-   - Pass Feature `k`'s goal, `<base_ref>`, `tasks/overnight_brief.md` (if present — Locked Decisions for Feature `k` count as confirmed user answers), plus paths to Features `1..k-1`'s archived `*_plan.md` (`## Execution Log` & `Accepted` ADRs) so `dev-planner` reads the **actual implemented code & contracts** now on disk!
-   - Instruct `dev-planner` to enforce the **3-Tier Decision Guardrails** and return `TIER_3_HALT` if a Tier 3 Red-Line is hit.
-   - If `dev-planner` returns `TIER_3_HALT`: log the exact Context + Question + Options A–D to `tasks/overnight_report.md` (`HALTED — TIER 3`) and **stop the queue**.
+1. **Branch Setup (`k`):** Confirm clean working tree, resolve parent ref (`<integration_branch>` for `k = 1`, or `<feat-(k-1)-branch>` for dependent `k > 1`), and record `<base_ref>`.
+2. **Just-in-Time Planning (`dev-planner` in `overnight` mode — Reuse up to 2–3 `FX` in same `MX`):**
+   - Pass item `k`'s `FX` ID, `<base_ref>`, exact `ROADMAP.md` line/section pointer, `tasks/overnight_brief.md` Locked Decisions, and the concise `## Execution Log` + `Accepted` ADR paths from item `k-1`.
+   - Remind `dev-planner` to enforce `Pointer > Prose` (`Compact <= 40` lines / `Full <= 80` lines), map `[FX.1..m]` to `Phase 1..m`, distill any Frontend-First UI files ONCE into `## UI-to-API/DB Contract`, and apply 3-Tier Decision Guardrails.
+   - On `TIER_3_HALT`: log to `tasks/overnight_report.md` (`HALTED — TIER 3`) and **stop the queue**.
 3. **Phase-by-Phase Execution (`dev-executor`):**
-   - Run standard Step 2 loop (Smart Hybrid Reuse, Delta Guide Read, Lazy-Load Skills, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
-   - If `dev-executor` halts after 3 retries: preserve working tree evidence, log `Blocker Diagnosis` to `tasks/overnight_report.md` (`HALTED — EXECUTOR BLOCKER`), and **stop the queue**.
-4. **Final Feature Review (`dev-reviewer` in `autopilot` mode):**
-   - Run standard Step 3 (5-axis audit across `<base_ref>...HEAD`, max 2 fix rounds).
-   - If `dev-reviewer` escalates an unresolved `Must fix` or architectural blocker: log exact findings to `tasks/overnight_report.md` (`HALTED — REVIEW BLOCKER`), and **stop the queue**.
+   - Run standard Step 2 loop (Smart Hybrid Reuse across `Phase 1..m` within `FX`, Delta Guide Read, Lazy-Load Skills, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
+   - On blocker after 3 retries: preserve working tree, log `Blocker Diagnosis` to `tasks/overnight_report.md` (`HALTED — EXECUTOR BLOCKER`), and **stop the queue**.
+4. **Single Final `FX` Review (`dev-reviewer` in `autopilot` mode — ONCE at end of `FX`):**
+   - Run standard Step 3 across `<base_ref>...HEAD` (5-axis audit, max 2 fix rounds).
+   - On unresolved `Must fix` / architectural blocker: log exact findings to `tasks/overnight_report.md` (`HALTED — REVIEW BLOCKER`), and **stop the queue**.
 5. **Local Transition & Checkpoint Report:**
-   - Once `dev-reviewer` returns `Verdict: Ship.` with a clean working tree:
-     - Archive Feature `k`'s `tasks/plan.md` & `tasks/todo.md` locally to `tasks/archive/` matching the repo's existing naming convention (never modify prior archive files; never push).
-     - Append Feature `k`'s completed summary (`SHIPPED LOCALLY`, branch, commit count, review verdict, ADRs, and any `[NEEDS MORNING CONFIRMATION]` items) to `tasks/overnight_report.md`.
-   - Automatically advance to Feature `k+1`!
-6. **Morning Completion:**
-   - After the final feature completes (or upon any clean halt), finalize `tasks/overnight_report.md` and present a concise summary waiting for morning user approval before any push/PR/merge.
+   - Once `Verdict: Ship.` with clean working tree: archive item `k`'s `tasks/{plan,todo}.md` locally into `tasks/archive/`, append item `k`'s compact summary row + `[NEEDS MORNING CONFIRMATION]` items to `tasks/overnight_report.md`, and advance to item `k+1`.
+6. **Morning Completion:** Finalize `tasks/overnight_report.md` and wait for explicit user approval before any push/PR/merge.
 
 ---
 
@@ -120,32 +111,27 @@ Initialize `tasks/overnight_report.md` before Feature 1 starts and update it aft
 
 ## Summary Table
 
-| # | Feature | Local Branch | Base Ref | Status | Commits | Review Verdict | ADRs |
+| # | FX Block | Local Branch | Base Ref | Status | Commits | Review Verdict | ADRs |
 |---|---|---|---|---|---|---|---|
-| 1 | `F3.1` | `feat/...` | `staging (<sha>)` | `SHIPPED LOCALLY` | `N` | `Ship.` | `ADR-029, ADR-030` |
-| 2 | `F3.2` | `feat/...` | `feat/... (<sha>)` | `SHIPPED LOCALLY` | `M` | `Ship.` | `ADR-031` |
-| 3 | `F3.3` | `feat/...` | `feat/... (<sha>)` | `HALTED` / `SKIPPED` | `—` | `—` | `—` |
+| 1 | `F1` | `feat/f1-...` | `staging (<sha>)` | `SHIPPED LOCALLY` | `N` | `Ship.` | `none` |
+| 2 | `F2` | `feat/f2-...` | `feat/f1-... (<sha>)` | `SHIPPED LOCALLY` | `M` | `Ship.` | `ADR-001` |
 
 ## Items Needing Morning Confirmation (`[NEEDS MORNING CONFIRMATION]`)
 *(Tier 2 conservative autopilot decisions — verify before pushing/opening PRs, or `none`)*
-- `[F3.2]` <Decision made + conservative rationale + how to revise if needed>
+- `[F2]` <Decision + conservative rationale>
 
-## Halted Blocker / Open Questions
-*(Include only if a feature halted; omit if all features shipped locally)*
-- **Halted Feature:** `<F3.x>` (branch `<branch>`)
-- **Reason:** `TIER_3_HALT | EXECUTOR BLOCKER | REVIEW BLOCKER`
+## Halted Blocker / Open Questions *(Omit if all items shipped locally)*
+- **Halted FX:** `<Fx>` (branch `<branch>`) | **Reason:** `TIER_3_HALT | EXECUTOR BLOCKER | REVIEW BLOCKER`
 - **Details / Question (Context + Options A–D):** <...>
 
 ## Morning Release Sequence (Awaiting Explicit User Approval)
 1. Inspect diffs per branch: `git log --oneline <base_ref>..HEAD`
-2. Approve & run Step 5 Release Checklist in stack order (`feat/F3.1` -> `feat/F3.2` -> `feat/F3.3`)
+2. Approve & run Step 5 Release Checklist in stack order (`feat/f1-...` -> `feat/f2-...`)
 ```
 
 ---
 
 ## Platform Unattended Readiness Tips
 
-Even when `/dev-workflow overnight` never asks workflow questions, OS/IDE terminal approval prompts will pause execution if every shell command requires a manual click:
-
-- **Antigravity:** Pair `/dev-workflow overnight` with **`/goal`** so the agent keeps driving through the full queue without stopping early, and ensure your terminal execution policy allows safe local dev commands (`git`, `uv`, `pytest`, `ruff`, `mypy`, `dbt`, `sqlfluff`, `docker`).
-- **Claude Code:** Pre-allow safe local commands in `.claude/settings.local.json` (`Bash(uv:*)`, `Bash(pytest:*)`, `Bash(ruff:*)`, `Bash(mypy:*)`, `Bash(sqlfluff:*)`, `Bash(dbt:*)`, `Bash(docker build:*)`, `Bash(git status:*)`, `Bash(git diff:*)`, `Bash(git add:*)`, `Bash(git commit:*)`, `Bash(git checkout:*)`, `Bash(git branch:*)`) while keeping `git push`, `gh pr merge`, `terraform apply`, and destructive commands denied/ask.
+- **Antigravity:** Pair `/dev-workflow overnight` with **`/goal`** so the agent drives cleanly through the full queue, and ensure terminal policy allows safe local dev commands (`git`, `uv`, `pnpm`, `go`, `pytest`, `ruff`, `mypy`, `dbt`, `sqlfluff`, `docker`).
+- **Claude Code:** Pre-allow safe local commands in `.claude/settings.local.json` while keeping `git push`, `gh pr merge`, `terraform apply`, and destructive commands denied/ask.

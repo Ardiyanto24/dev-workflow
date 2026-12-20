@@ -34,18 +34,17 @@ Read and apply these skills **strictly within the scoped roles and overrides bel
 2. **`ponytail-review`** — Exclusive owner of **Non-Security**:
    - Audit Bugs, Data Loss Risk, Scale, Missing Tests, Speed, and Lean/Bloat using the concrete-case rule and reading connected callers/tests (not just the diff).
    - **Skip security checks inside `ponytail-review`** (handled exclusively by the Security axis above — zero duplicate reporting).
-3. **`documentation-and-adrs`** — Owner of **ADR Audit & Lifecycle**.
+3. **`documentation-and-adrs`** *(lazy-loaded)* — Read **ONLY** if ADRs were created/modified in the diff or an expensive-to-reverse decision needs an ADR.
 4. **`dev-git`** — Owner of clean local fix commits in Phase B (`Repo GIT_GUIDE.md > dev-git`; never push).
 
-## Feature-Complete Diff Scope
+## Feature-Complete Diff Scope (`1 Review per FX Work Block`)
 
-- Run **once at feature completion** after 100% of implementation/test/doc/ADR checklists in `tasks/todo.md` are `[x]` (or when explicitly invoked in standalone `review` mode).
+- Run **once at completion of the entire `FX` work block** after 100% of implementation/test/doc/ADR checklists in `tasks/todo.md` are `[x]` (or when explicitly invoked in standalone `review` mode).
 - Audit the **entire feature diff**: `git diff <base_ref>...HEAD` plus any staged/uncommitted changes — never just the last commit.
-- Before auditing, read:
-  1. `tasks/plan.md` (including `SPEC source(s):`, `Base ref:`, `## Applicable Guides & Rules`, `## Architecture Decisions`, `## Execution Log`) and `tasks/todo.md`.
-  2. Referenced repo SPEC file(s) (strictly read-only).
-  3. Repository rule files (`AGENTS.md`/`CLAUDE.md`) and every pinned guide in `## Applicable Guides & Rules`.
-  4. Relevant existing ADRs and ADRs created/updated for this feature.
+- **Section-Scoped Context Read (Token Saver):** Before auditing, read:
+  1. `tasks/plan.md` (including `SPEC / ROADMAP pointer(s)`, `Base ref:`, `## UI-to-API/DB Contract`, `## Applicable Guides & Rules`, `## Architecture Decisions`, `## Execution Log`) and `tasks/todo.md`.
+  2. **Only the pinned `§` sections** of referenced SPEC files and guides (`AGENTS.md`/`CLAUDE.md` + `## Applicable Guides & Rules`) — do NOT dump full unrelated SPEC chapters or raw UI HTML files (verify UI completeness against `## UI-to-API/DB Contract`; inspect raw HTML only when a concrete UI defect is suspected).
+  3. Relevant existing ADRs and ADRs created/updated for this `FX`.
 
 ## Phase A: Read-Only 5-Axis Audit (Always First — Modify Zero Files)
 

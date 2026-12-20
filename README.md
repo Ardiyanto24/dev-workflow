@@ -2,7 +2,7 @@
   <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v2.2) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
 </p>
 
-# General Developer Workflow (`dev-workflow` v2.2.0)
+# General Developer Workflow (`dev-workflow` v2.3.0)
 
 A **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
 
@@ -18,10 +18,11 @@ Designed to work across **any engineering domain** — backend, frontend, data e
 
 Adding 7–9 rigid phases slows iteration, burns cold-start tokens, and loses context across handoffs. Instead, **General Developer Workflow** keeps a crisp **3-phase core** while folding specialized discipline cleanly inside each role:
 
-- **`dev-planner` (Plan):** Reads existing repo `SPEC` (strictly read-only), guides, ADRs, and codebase; clarifies gaps one question at a time in chat (`Context -> Question -> Options A–D`); drafts `Status: Proposed` ADRs for expensive-to-reverse decisions; outputs Compact or Full `tasks/plan.md` + `tasks/todo.md`.
-- **`dev-executor` (Execute):** Runs Phase-by-Phase and Task-by-Task with Smart Hybrid Executor Reuse (Delta Guide Read + Cross-Domain Safety Net), Lazy-Loaded conditional skills, `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, bounded root-cause debugging (max 3 retries), atomic commits (`Repo GIT_GUIDE.md > dev-git`), and a Mandatory ADR Gate on the final implementation Phase.
-- **`dev-reviewer` (Review):** Runs once at feature completion across `<base_ref>...HEAD` + uncommitted changes; performs a unified 5-axis Phase A Read-Only Audit (**Spec & Acceptance Criteria Traceability**, **Security**, **`ponytail-review` Non-Security**, **Anti-Weakening**, **Guide Compliance & ADR Lifecycle**) plus optional Phase B minimal auto-fix (max 2 rounds).
+- **`dev-planner` (Plan):** Reads existing repo `SPEC` (strictly read-only, section-scoped), guides, ADRs, and codebase; in **Frontend-First** repos reads agreed UI designs FIRST and distills them once into `## UI-to-API/DB Contract` (`[UI-GAP]` additive mapping); clarifies gaps one question at a time in chat (`Context -> Question -> Options A–D`); drafts `Status: Proposed` ADRs for expensive-to-reverse decisions; outputs lean `Pointer > Prose` Compact (`<= 40` lines) or Full (`<= 80` lines) `tasks/plan.md` + `tasks/todo.md` (1 `FX` = 1 plan).
+- **`dev-executor` (Execute):** Runs Phase-by-Phase and Task-by-Task with Smart Hybrid Executor Reuse (Delta Guide Read + Cross-Domain Safety Net + UI Read Discipline), Lazy-Loaded conditional skills, `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, bounded root-cause debugging (max 3 retries), atomic commits (`Repo GIT_GUIDE.md > dev-git`), and a Mandatory ADR Gate on the final implementation Phase.
+- **`dev-reviewer` (Review):** Runs **once per `FX` work block** across `<base_ref>...HEAD` + uncommitted changes; performs a unified 5-axis Phase A Read-Only Audit (**Spec & Acceptance Criteria Traceability**, **Security**, **`ponytail-review` Non-Security**, **Anti-Weakening**, **Guide Compliance & ADR Lifecycle**) plus optional Phase B minimal auto-fix (max 2 rounds).
 - **`/dev-git` (Git Discipline):** Lightweight, repo-aware git skill (`Repo GIT_GUIDE.md > dev-git`) covering safe branching, local staged-diff & secret checks, anti-data-in-git, atomic Conventional Commits, and no-evidence-destruction failure rules.
+- **`/roadmap-builder` (Universal Roadmap Standard):** Builds or standardizes a token-friendly `docs/ROADMAP.md` using the universal 3-level hierarchy (**`MX` Milestone -> `FX` Work Block [~6–16 Tasks, 1 `/dev-workflow` cycle] -> `[FX.Y]` Slice**) with an Execution Index Table, section-level `SPEC`/`GUIDE`/UI pointers, Mermaid dependency graph, Execution Waves, and Safe-Stop Guarantees across Web, Data Engineering, Backend, Mobile, and Infra projects.
 
 ---
 
@@ -35,8 +36,8 @@ Adding 7–9 rigid phases slows iteration, burns cold-start tokens, and loses co
 | `quick` | `/dev-workflow quick <request>` | Compact 1-Phase plan -> auto `dev-executor` -> auto `dev-reviewer` (`autopilot`) -> Release Gate |
 | `plan` | `/dev-workflow plan <request>` | Runs `dev-planner` only and stops after delivering `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs |
 | `review` | `/dev-workflow review` | Runs `dev-reviewer` directly against `<base_ref>...HEAD` + uncommitted changes on the active branch |
-| `overnight-prep` | `/dev-workflow overnight-prep <F1, F2, ...>` | 10–15 min pre-bed interview across a feature queue -> writes `tasks/overnight_brief.md` with Locked Decisions (without guessing downstream code) |
-| `overnight` | `/dev-workflow overnight [F1, F2, ...]` | Unattended Just-in-Time multi-feature loop (`Plan -> Execute -> Review` per feature) on stacked local branches with 3-Tier Guardrails & Morning Briefing (`tasks/overnight_report.md`, 100% local, zero push/PR/merge) |
+| `overnight-prep` | `/dev-workflow overnight-prep <F1, F2, ...>` | 10–15 min pre-bed interview across an `FX` work-block queue -> writes a lean `<= 3 KB` `tasks/overnight_brief.md` with Locked Decisions (zero duplicated SPEC prose) |
+| `overnight` | `/dev-workflow overnight [F1, F2, ...]` | Unattended Just-in-Time `FX`-level loop (1× `dev-planner` reused up to 2–3 `FX` per `MX` -> `dev-executor` -> 1× `dev-reviewer` per `FX`) on stacked local branches with 3-Tier Guardrails & Morning Briefing (`tasks/overnight_report.md`, 100% local, zero push/PR/merge) |
 
 ## Precedence Hierarchy
 
@@ -152,7 +153,9 @@ dev-workflow/
 │   │       ├── contracts.md
 │   │       ├── overnight-mode.md
 │   │       └── release-checklist.md
-│   └── dev-git/
+│   ├── dev-git/
+│   │   └── SKILL.md
+│   └── roadmap-builder/
 │       └── SKILL.md
 ├── claude-code/                             # Native Claude Code bundle
 │   ├── .claude-plugin/plugin.json
@@ -167,7 +170,9 @@ dev-workflow/
 │       │       ├── contracts.md
 │       │       ├── overnight-mode.md
 │       │       └── release-checklist.md
-│       └── dev-git/
+│       ├── dev-git/
+│       │   └── SKILL.md
+│       └── roadmap-builder/
 │           └── SKILL.md
 └── scripts/
     ├── install.ps1                          # Windows installer + dep check
