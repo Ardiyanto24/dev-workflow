@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Installs dev-workflow for Antigravity and/or Claude Code on macOS/Linux,
-# then runs check-deps.sh to verify all third-party supporting skills.
+# Installs self-contained dev-workflow v3.0 for Antigravity and/or Claude Code
+# on macOS/Linux, then runs check-deps.sh to verify the installed bundle.
 # Usage: ./scripts/install.sh [all|antigravity|claude]
 
 set -euo pipefail

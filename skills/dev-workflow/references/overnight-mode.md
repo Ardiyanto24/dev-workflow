@@ -87,11 +87,11 @@ Initialize `tasks/overnight_report.md` before item 1 starts and update it after 
 
 1. **Branch Setup (`k`):** Confirm clean working tree, resolve parent ref (`<integration_branch>` for `k = 1`, or `<feat-(k-1)-branch>` for dependent `k > 1`), and record `<base_ref>`.
 2. **Just-in-Time Planning (`dev-planner` in `overnight` mode — Reuse up to 2–3 `FX` in same `MX`):**
-   - Pass item `k`'s `FX` ID, `<base_ref>`, exact `ROADMAP.md` line/section pointer, `tasks/overnight_brief.md` Locked Decisions, and the concise `## Execution Log` + `Accepted` ADR paths from item `k-1`.
-   - Remind `dev-planner` to enforce `Pointer > Prose` (`Compact <= 40` lines / `Full <= 80` lines), map `[FX.1..m]` to `Phase 1..m`, distill any Frontend-First UI files ONCE into `## UI-to-API/DB Contract`, and apply 3-Tier Decision Guardrails.
+   - Pass item `k`'s `FX` ID, `<base_ref>`, exact `ROADMAP.md` line/section pointer, `tasks/overnight_brief.md` Locked Decisions, and the concise `## Context Digest` + `Accepted` ADR paths from item `k-1`.
+   - Remind `dev-planner` to enforce `Pointer > Prose` (`Compact <= 40` lines / `Full <= 80` lines), map `[FX.1..m]` to `Phase 1..m` with per-Phase `Risk: Low | Medium | High` tags, distill any Frontend-First UI files ONCE into `## UI-to-API/DB Contract`, and apply 3-Tier Decision Guardrails.
    - On `TIER_3_HALT`: log to `tasks/overnight_report.md` (`HALTED — TIER 3`) and **stop the queue**.
-3. **Phase-by-Phase Execution (`dev-executor`):**
-   - Run standard Step 2 loop (**Reuse-by-Default Single Feature Executor** across `Phase 1..m` within `FX` with explicit `Already loaded` vs `New delta` reads, Lazy-Load Skills, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
+3. **Phase-by-Phase Execution (`dev-executor` with Per-Phase Risk-Based Routing):**
+   - Run standard Step 2 loop (Per-Phase `Low`/`Medium`/`High` routing + One-Way Auto-Escalation, Reuse-by-Default Single Feature Executor with explicit `Already loaded` vs `New delta` reads, Lazy-Load References, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
    - On blocker after 3 retries: preserve working tree, log `Blocker Diagnosis` to `tasks/overnight_report.md` (`HALTED — EXECUTOR BLOCKER`), and **stop the queue**.
 4. **Single Final `FX` Review (`dev-reviewer` in `autopilot` mode — ONCE at end of `FX`):**
    - Run standard Step 3 across `<base_ref>...HEAD` (5-axis audit, max 2 fix rounds).

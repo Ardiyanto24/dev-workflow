@@ -59,5 +59,5 @@ Only tiny, non-sensitive synthetic fixtures or reference seeds (< 1 MB, zero PII
 
 ## Failure & Dirty-Tree Discipline
 
-- **Never destroy evidence on failure:** Never run `git reset --hard` to discard work when tests or builds fail. Preserve error output and working state, then hand off to `debugging-and-error-recovery`.
+- **Never destroy evidence on failure:** Never run `git reset --hard` to discard work when tests or builds fail. Preserve error output and working state, then hand off to `debug-protocol.md` (bounded root-cause debugging).
 - **Dirty working tree:** Never sweep unrelated uncommitted user changes into task commits. Stage explicitly by file path (`git add <paths>`) rather than blind `git add -A` when unrelated edits exist.

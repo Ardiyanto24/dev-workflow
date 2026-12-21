@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
-  Installs dev-workflow for Antigravity and/or Claude Code on Windows,
-  then runs check-deps.ps1 to verify all third-party supporting skills.
+  Installs self-contained dev-workflow v3.0 for Antigravity and/or Claude Code
+  on Windows, then runs check-deps.ps1 to verify the installed bundle.
 
 .EXAMPLE
   .\scripts\install.ps1

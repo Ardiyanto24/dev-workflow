@@ -1,28 +1,40 @@
 <p align="center">
-  <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v2.2) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
+  <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v3.0) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
 </p>
 
-# General Developer Workflow (`dev-workflow` v2.3.2)
+# General Developer Workflow (`dev-workflow` v3.0.0)
 
-A **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
+A **zero-dependency**, **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
 
 ```text
-Plan (dev-planner) ──▶ Execute (dev-executor) ──▶ Review (dev-reviewer)
+Plan (dev-planner) ──▶ Execute (dev-executor, Risk-Routed) ──▶ Review (dev-reviewer, Fail-Closed Security)
 ```
 
 Designed to work across **any engineering domain** — backend, frontend, data engineering, infrastructure/DevOps, CLI tools, or full-stack monorepos — by adapting automatically to each repository's own `SPEC`, `AGENTS.md` / `CLAUDE.md`, `GIT_GUIDE.md`, domain guides, and ADR conventions.
 
 ---
 
-## Why 3 Core Phases?
+## What's New in v3.0 (Token-Lean & Zero-Dependency)
 
-Adding 7–9 rigid phases slows iteration, burns cold-start tokens, and loses context across handoffs. Instead, **General Developer Workflow** keeps a crisp **3-phase core** while folding specialized discipline cleanly inside each role:
+- **Zero Third-Party Skill Dependencies:** All 10 former external skill dependencies (~108 KB / ~27K–35K tokens per run) are replaced by compact, self-contained internal reference modules inside `skills/dev-workflow/references/` — **zero global system-prompt overhead** in unrelated chats and zero conflict-override tax.
+- **Per-Phase Risk-Based Routing (`Low` / `Medium` / `High`):** `dev-planner` tags each Phase based on real blast radius × novelty (not just file count). Orchestrator routes model tier (`fast` / `balanced` / `strong`), commit granularity, and test rigor per Phase while keeping a non-negotiable **Quality Floor** across all tiers.
+- **One-Way Auto-Escalation (Fail-Safe):** Tier can automatically ratchet **upward** mid-run (Pre-Edit Surface Escalation if a `Low`/`Medium` executor hits a `High`-risk file; Failure Escalation upgrading attempt 3 after 2 failed retries; Review Tripwire Escalation).
+- **2-Layer Fail-Closed Security Review:** `review-kit.md` runs a mandatory **7-Trigger Security Tripwire** on *every* diff. If any single trigger matches (auth, multi-tenant/RBAC, untrusted sinks, state-changing business logic/export/search, crypto/secrets/PII, lockfiles/CI, or unbounded amplification), `dev-reviewer` **must** load `security-review.md` (+ niche cards `security-auth-protocol.md` / `security-ai-llm.md` when applicable).
+- **Shared `## Context Digest` Blackboard:** A `<= 15`-line summary in `tasks/plan.md` (files/symbols, active invariants, gotchas) updated after each Phase so fresh executors and `dev-reviewer` never re-scan the repo from scratch.
 
-- **`dev-planner` (Plan):** Reads existing repo `SPEC` (strictly read-only, section-scoped), guides, ADRs, and codebase; in **Frontend-First** repos reads agreed UI designs FIRST and distills them once into `## UI-to-API/DB Contract` (`[UI-GAP]` additive mapping); clarifies gaps one question at a time in chat (`Context -> Question -> Options A–D`); drafts `Status: Proposed` ADRs for expensive-to-reverse decisions; outputs lean `Pointer > Prose` Compact (`<= 40` lines) or Full (`<= 80` lines) `tasks/plan.md` + `tasks/todo.md` (1 `FX` = 1 plan).
-- **`dev-executor` (Execute):** Runs Phase-by-Phase and Task-by-Task with **Reuse-by-Default Single Feature Executor** (explicit `Already loaded` vs `New delta` reads + Cross-Domain Safety Net + UI Read Discipline — resets fresh only at `>= 12` Tasks / `>= 4` Phases, heavy debugging, or an unrelated subsystem), Lazy-Loaded conditional skills, `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, bounded root-cause debugging (max 3 retries), atomic commits (`Repo GIT_GUIDE.md > dev-git`), and a Mandatory ADR Gate on the final implementation Phase.
-- **`dev-reviewer` (Review):** Runs **once per `FX` work block** across `<base_ref>...HEAD` + uncommitted changes; performs a unified 5-axis Phase A Read-Only Audit (**Spec & Acceptance Criteria Traceability**, **Security**, **`ponytail-review` Non-Security**, **Anti-Weakening**, **Guide Compliance & ADR Lifecycle**) plus optional Phase B minimal auto-fix (max 2 rounds).
-- **`/dev-git` (Git Discipline):** Lightweight, repo-aware git skill (`Repo GIT_GUIDE.md > dev-git`) covering safe branching, local staged-diff & secret checks, anti-data-in-git, atomic Conventional Commits, and no-evidence-destruction failure rules.
-- **`/roadmap-builder` (Universal Roadmap Standard):** Builds or standardizes a token-friendly `docs/ROADMAP.md` using the universal 3-level hierarchy (**`MX` Milestone -> `FX` Work Block [~6–16 Tasks, 1 `/dev-workflow` cycle] -> `[FX.Y]` Slice**) with an Execution Index Table, section-level `SPEC`/`GUIDE`/UI pointers, Mermaid dependency graph, Execution Waves, and Safe-Stop Guarantees across Web, Data Engineering, Backend, Mobile, and Infra projects.
+---
+
+## Core Roles & Internal Reference Architecture
+
+| Role | Baseline Modules *(loaded once)* | Lazy Modules *(loaded only when triggered)* |
+|---|---|---|
+| **`dev-planner`** | `plan-kit.md`, `contracts.md` | `adr-guide.md` *(only for expensive-to-reverse decisions)* |
+| **`dev-executor`** | `clean-execution.md`, `dev-git` | `debug-protocol.md` *(only on verification failure)*, `adr-guide.md` *(final Phase only)* |
+| **`dev-reviewer`** | `review-kit.md` *(with 7-Trigger Tripwire)*, `contracts.md` | `security-review.md` *(mandatory if any trigger fires)*, `security-auth-protocol.md`, `security-ai-llm.md`, `adr-guide.md`, `dev-git` |
+
+Plus two standalone user-invocable skills bundled in the plugin:
+- **`/dev-git`:** Lightweight, repo-aware git discipline (`Repo GIT_GUIDE.md > dev-git`).
+- **`/roadmap-builder`:** Token-friendly `docs/ROADMAP.md` generator (`MX` Milestone -> `FX` Work Block -> `[FX.Y]` Slice).
 
 ---
 
@@ -30,57 +42,28 @@ Adding 7–9 rigid phases slows iteration, burns cold-start tokens, and loses co
 
 | Mode | Trigger | Behavior |
 |---|---|---|
-| `semi-auto` *(default)* | `/dev-workflow <request>` | Interactive `dev-planner` -> Approval Gate -> auto `dev-executor` (Phase-by-Phase) -> auto `dev-reviewer` (`autopilot`) -> Release Gate |
-| `autopilot` | `/dev-workflow autopilot <request>` | Self-interview `dev-planner` (no pause) -> auto `dev-executor` -> auto `dev-reviewer` (`autopilot`) -> Release Gate |
-| `manual` | `/dev-workflow manual <request>` | Interactive `dev-planner` -> Approval Gate -> auto `dev-executor` -> `dev-reviewer` (`manual`, pauses after Phase A report) |
-| `quick` | `/dev-workflow quick <request>` | Compact 1-Phase plan -> auto `dev-executor` -> auto `dev-reviewer` (`autopilot`) -> Release Gate |
+| `semi-auto` *(default)* | `/dev-workflow <request>` | Interactive `dev-planner` -> Approval Gate -> Risk-Routed `dev-executor` -> `dev-reviewer` (`autopilot`) -> Release Gate |
+| `autopilot` | `/dev-workflow autopilot <request>` | Self-interview `dev-planner` (no pause) -> Risk-Routed `dev-executor` -> `dev-reviewer` (`autopilot`) -> Release Gate |
+| `manual` | `/dev-workflow manual <request>` | Interactive `dev-planner` -> Approval Gate -> Risk-Routed `dev-executor` -> `dev-reviewer` (`manual`, pauses after Phase A report) |
+| `quick` | `/dev-workflow quick <request>` | Compact 1-Phase plan -> `dev-executor` -> `dev-reviewer` (`autopilot`) -> Release Gate |
 | `plan` | `/dev-workflow plan <request>` | Runs `dev-planner` only and stops after delivering `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs |
 | `review` | `/dev-workflow review` | Runs `dev-reviewer` directly against `<base_ref>...HEAD` + uncommitted changes on the active branch |
-| `overnight-prep` | `/dev-workflow overnight-prep <F1, F2, ...>` | 10–15 min pre-bed interview across an `FX` work-block queue -> writes a lean `<= 3 KB` `tasks/overnight_brief.md` with Locked Decisions (zero duplicated SPEC prose) |
-| `overnight` | `/dev-workflow overnight [F1, F2, ...]` | Unattended Just-in-Time `FX`-level loop (1× `dev-planner` reused up to 2–3 `FX` per `MX` -> `dev-executor` -> 1× `dev-reviewer` per `FX`) on stacked local branches with 3-Tier Guardrails & Morning Briefing (`tasks/overnight_report.md`, 100% local, zero push/PR/merge) |
+| `overnight-prep` | `/dev-workflow overnight-prep <F1, F2, ...>` | 10–15 min pre-bed interview across an `FX` work-block queue -> writes lean `<= 3 KB` `tasks/overnight_brief.md` |
+| `overnight` | `/dev-workflow overnight [F1, F2, ...]` | Unattended Just-in-Time `FX`-level loop on stacked local branches with 3-Tier Guardrails & Morning Briefing (`tasks/overnight_report.md`, 100% local) |
+
+*(Append `--risk=high` to force `High` tier across all Phases.)*
 
 ## Precedence Hierarchy
 
-When instructions across project documents or third-party skills conflict, `dev-workflow` enforces one strict hierarchy — **without modifying any upstream third-party skill files**:
-
 ```text
-Repo SPEC (read-only) > Repo Guides (AGENTS.md, GIT_GUIDE.md, docs/guide/*) > dev-workflow / dev-git contracts > Underlying generic skills
+Repo SPEC (read-only) > Repo Guides (AGENTS.md, GIT_GUIDE.md, docs/guide/*) > dev-workflow / dev-git contracts
 ```
 
----
-
-## Required Third-Party Supporting Skills
-
-`dev-workflow` orchestrates **10 third-party skills** from 3 open-source upstream repositories. **None of those upstream files are bundled, copied, or redistributed in this repository** — install them directly from their original authors below:
-
-| # | Skill Name | Used By | Upstream Repository |
-|---|---|---|---|
-| 1 | `spec-driven-development` | `dev-planner` *(read-only validator)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 2 | `interview-me` | `dev-planner` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 3 | `planning-and-task-breakdown` | `dev-planner` *(methodology only)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 4 | `documentation-and-adrs` | `dev-planner`, `dev-executor`, `dev-reviewer` *(ADR lifecycle)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 5 | `incremental-implementation` | `dev-executor` | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 6 | `debugging-and-error-recovery` | `dev-executor` *(lazy-loaded on failure)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 7 | `security-and-hardening` | `dev-reviewer` *(pattern catalog only)* | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| 8 | `ponytail` | `dev-executor` *(level `full`)* | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
-| 9 | `ponytail-review` | `dev-reviewer` *(non-security only)* | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
-| 10 | `security-audit` | `dev-reviewer` *(guidance mode)* | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) |
-
-### Installing Third-Party Skills
-
-1. **Addy Osmani `agent-skills`** *(skills #1–7)*:
-   - Antigravity: `agy plugin install https://github.com/addyosmani/agent-skills`
-   - Claude Code / generic skills CLI: `npx skills add addyosmani/agent-skills -g`
-2. **Ponytail** *(skills #8–9)*:
-   - `npx skills add DietrichGebert/ponytail -g`
-3. **Cloudflare Security Audit** *(skill #10)*:
-   - `npx skills add cloudflare/security-audit-skill -g`
-
-> **Note on `antislop` (optional, NOT required):** If you also install [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) for UI/frontend work, keep its always-on plugin rule **disabled** so it does not interrupt `/dev-workflow` (especially `autopilot` / `overnight` modes). Invoke `/antislop` manually only when needed.
+> **Note on `antislop` (optional, NOT required):** If you also install [miqdadbadjuber/anti-slop](https://github.com/miqdadbadjuber/anti-slop) for UI/frontend work, keep its always-on plugin rule **disabled** so it does not interrupt `/dev-workflow`. Invoke `/antislop` manually only when needed.
 
 ---
 
-## Installation & Setup
+## Installation & Setup (Zero External Dependencies)
 
 ### 1. Clone this repository
 
@@ -89,12 +72,12 @@ git clone https://github.com/Ardiyanto24/dev-workflow.git
 cd dev-workflow
 ```
 
-### 2. Install and verify all dependencies
+### 2. Install and verify
 
 **Windows (PowerShell):**
 
 ```powershell
-# Install for both Antigravity and Claude Code, then run dependency checks:
+# Install for both Antigravity and Claude Code, then verify the bundle:
 .\scripts\install.ps1
 
 # Or target only one platform:
@@ -105,7 +88,7 @@ cd dev-workflow
 **macOS / Linux (Bash):**
 
 ```bash
-# Install for both Antigravity and Claude Code, then run dependency checks:
+# Install for both Antigravity and Claude Code, then verify the bundle:
 ./scripts/install.sh
 
 # Or target only one platform:
@@ -113,22 +96,14 @@ cd dev-workflow
 ./scripts/install.sh claude
 ```
 
-### 3. Check third-party skill status anytime (without reinstalling)
-
-**Windows (PowerShell):**
+### 3. Verify installation anytime (without reinstalling)
 
 ```powershell
-.\scripts\check-deps.ps1              # checks both Antigravity and Claude Code
-.\scripts\check-deps.ps1 -Target antigravity
-.\scripts\check-deps.ps1 -Target claude
+.\scripts\check-deps.ps1              # Windows (all | antigravity | claude)
 ```
 
-**macOS / Linux (Bash):**
-
 ```bash
-./scripts/check-deps.sh               # checks both Antigravity and Claude Code
-./scripts/check-deps.sh antigravity
-./scripts/check-deps.sh claude
+./scripts/check-deps.sh               # macOS / Linux (all | antigravity | claude)
 ```
 
 ---
@@ -138,9 +113,9 @@ cd dev-workflow
 ```text
 dev-workflow/
 ├── assets/
-│   └── banner.jpg                           # GitHub README header banner
+│   └── banner.jpg
 ├── LICENSE                                  # MIT License
-├── plugin.json                              # Antigravity plugin manifest
+├── plugin.json                              # Antigravity plugin manifest (v3.0.0)
 ├── README.md
 ├── agents/                                  # Antigravity subagents
 │   ├── dev-planner.md
@@ -150,40 +125,31 @@ dev-workflow/
 │   ├── dev-workflow/
 │   │   ├── SKILL.md
 │   │   └── references/
-│   │       ├── contracts.md
+│   │       ├── contracts.md                 # Shared schemas & Context Digest
+│   │       ├── plan-kit.md                  # dev-planner baseline
+│   │       ├── clean-execution.md           # dev-executor baseline
+│   │       ├── debug-protocol.md            # dev-executor lazy (on failure)
+│   │       ├── adr-guide.md                 # Shared lazy ADR guide
+│   │       ├── review-kit.md                # dev-reviewer baseline + 7-Trigger Tripwire
+│   │       ├── security-review.md           # dev-reviewer lazy (mandatory on trigger)
+│   │       ├── security-auth-protocol.md    # dev-reviewer niche card (Auth/HTTP)
+│   │       ├── security-ai-llm.md           # dev-reviewer niche card (AI/LLM/MCP)
 │   │       ├── overnight-mode.md
 │   │       └── release-checklist.md
-│   ├── dev-git/
-│   │   └── SKILL.md
-│   └── roadmap-builder/
-│       └── SKILL.md
-├── claude-code/                             # Native Claude Code bundle
+│   ├── dev-git/SKILL.md
+│   └── roadmap-builder/SKILL.md
+├── claude-code/                             # Native Claude Code mirror
 │   ├── .claude-plugin/plugin.json
 │   ├── agents/
-│   │   ├── dev-planner.md
-│   │   ├── dev-executor.md
-│   │   └── dev-reviewer.md
 │   └── skills/
-│       ├── dev-workflow/
-│       │   ├── SKILL.md
-│       │   └── references/
-│       │       ├── contracts.md
-│       │       ├── overnight-mode.md
-│       │       └── release-checklist.md
-│       ├── dev-git/
-│       │   └── SKILL.md
-│       └── roadmap-builder/
-│           └── SKILL.md
 └── scripts/
-    ├── install.ps1                          # Windows installer + dep check
-    ├── install.sh                           # macOS/Linux installer + dep check
-    ├── check-deps.ps1                       # Windows prerequisite checker
-    └── check-deps.sh                        # macOS/Linux prerequisite checker
+    ├── install.ps1 / install.sh
+    └── check-deps.ps1 / check-deps.sh
 ```
 
 ---
 
 ## Credits & License
 
-- Built to orchestrate and harmonize open-source engineering skills created by [Addy Osmani (`agent-skills`)](https://github.com/addyosmani/agent-skills), [Dietrich Gebert (`ponytail`)](https://github.com/DietrichGebert/ponytail), and [Cloudflare (`security-audit-skill`)](https://github.com/cloudflare/security-audit-skill). All third-party skills remain the property of their respective authors and are installed separately from their upstream repositories.
-- This repository is licensed under the [MIT License](./LICENSE).
+- Concepts in v3.0's internal reference modules were inspired by open-source engineering practices from [Addy Osmani (`agent-skills`)](https://github.com/addyosmani/agent-skills), [Dietrich Gebert (`ponytail`)](https://github.com/DietrichGebert/ponytail), and [Cloudflare (`security-audit-skill`)](https://github.com/cloudflare/security-audit-skill), distilled and rewritten from scratch into a zero-dependency workflow.
+- Licensed under the [MIT License](./LICENSE).

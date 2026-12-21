@@ -10,7 +10,7 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 
 **Token Discipline (`Pointer > Prose`):**
 - Cite `SPEC §X` / `GUIDE §Y` by short pointers — **NEVER** copy or paraphrase paragraphs that already live in `SPEC` or `GUIDE`.
-- Target length: **Compact Plan `<= 40` lines (~2–3 KB)** for `<= 6` Tasks or scaffolding/CI/config/simple CRUD; **Full Plan `<= 80` lines (~4–6 KB)**.
+- Target length: **Compact Plan `<= 40` lines (~2–3 KB)** for `<= 6` Tasks or `Low`/simple CRUD scope; **Full Plan `<= 80` lines (~4–6 KB)**.
 
 ```markdown
 # Implementation Plan: <FX / Feature Title>
@@ -18,6 +18,7 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 - **Base ref:** `<branch-name> (<short-sha>)`
 - **Workflow mode:** `semi-auto | autopilot | manual | quick | plan | overnight`
 - **Plan scale:** `Compact | Full`
+- **Highest phase risk:** `Low | Medium | High`
 - **SPEC / ROADMAP pointer(s):** `<exact file path + §section / line range, read-only>`
 
 ## Objective & Success Criteria
@@ -39,7 +40,7 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 - **Out of scope:** <explicit non-goals>
 
 ## Applicable Guides & Rules
-- **Precedence:** `SPEC (read-only) > Repo Guides > dev-workflow / dev-git > Generic skills` *(if Frontend-First: agreed UI designs drive user-facing completeness; missing API/DB mappings are added additively per Guides)*
+- **Precedence:** `SPEC (read-only) > Repo Guides > dev-workflow / dev-git contracts` *(if Frontend-First: agreed UI designs drive user-facing completeness; missing API/DB mappings are added additively per Guides)*
 - `<path/to/GUIDE.md>` (§X, §Y) — <1-line non-negotiable summary>
 
 ## Architecture Decisions
@@ -56,8 +57,10 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 |---|---|---|
 | <Risk> | High / Med / Low | <Concrete mitigation> |
 
-## Execution Log
-*(Appended progressively after each Phase completes; leave empty during planning)*
+## Context Digest *(Max 15 lines — shared blackboard updated after each Phase; leave empty during planning)*
+- **Files & Symbols:** <Phase N: key files + exported APIs/types>
+- **Active Invariants:** <critical rules/constraints discovered in real code>
+- **Gotchas / Shortcuts:** <env/test quirks, `shortcut:` comments, or `none`>
 ```
 
 ---
@@ -68,6 +71,7 @@ Always create `tasks/todo.md` even if the repository also tracks issues in an ex
 
 - **Concise Task Sizing (`6–10` lines per Task):** 1–2 crisp description sentences, 2–3 short acceptance bullets, exact verification command(s). Never repeat long SPEC paragraphs already linked in `tasks/plan.md`.
 - **Map `[FX.1..k]` slices to `Phase 1..k`** when executing an `FX` work block.
+- **Per-Phase Risk Tag (Mandatory):** Every `## Phase N` MUST include `Risk: Low | Medium | High — <1-line objective reason>` directly under the Phase heading.
 - **NEVER** include `- [ ] Review with human before proceeding` in intermediate Checkpoints (it breaks automated Phase-by-Phase execution).
 - Every `Verification` item must be a concrete command (CLI test/lint/typecheck/build) or verifiable check.
 - Place all post-review release steps strictly under `## Post-Review Release & Archive` at the bottom.
@@ -76,6 +80,7 @@ Always create `tasks/todo.md` even if the repository also tracks issues in an ex
 # Task Checklist: <Feature / Task Title>
 
 ## Phase 1: <Phase Title>
+Risk: `Low | Medium | High` — <1-line objective reason>
 Guides to read: `<AGENTS.md>`, `<docs/guide/GIT_GUIDE.md>`, `<domain-guide.md>`
 
 ### Task 1: <Atomic Imperative Title>
@@ -94,9 +99,9 @@ Guides to read: `<AGENTS.md>`, `<docs/guide/GIT_GUIDE.md>`, `<domain-guide.md>`
 ## Checkpoint 1: <Phase 1 Verification>
 - [ ] All Phase 1 tasks verified and checked off
 - [ ] Full phase verification passes (`<lint / typecheck / test / build command>`)
-- [ ] Atomic local commits created per task (following `GIT_GUIDE.md` / `dev-git`)
+- [ ] Local commits created per Phase risk tier (`Low`: 1/Phase; `Medium`/`High`: 1/Task via `GIT_GUIDE.md` / `dev-git`)
 
-<!-- Repeat ## Phase N -> Guides to read -> ### Task M -> ## Checkpoint N -->
+<!-- Repeat ## Phase N -> Risk -> Guides to read -> ### Task M -> ## Checkpoint N -->
 <!-- On the FINAL implementation Phase's Checkpoint, ALWAYS include: -->
 <!-- - [ ] Mandatory ADR Gate completed (Proposed -> Accepted/resolved + emergent ADRs committed) -->
 
@@ -114,23 +119,34 @@ Guides to read: `<AGENTS.md>`, `<docs/guide/GIT_GUIDE.md>`, `<domain-guide.md>`
 
 ## 3. `dev-executor` Phase Handoff Contract
 
-Every `dev-executor` Phase response MUST end with this exact compact block (replaces conflicting skill footers; never ask chatty follow-up questions like *"Want me to create tasks for these?"* on a successful Phase):
+Every `dev-executor` Phase response MUST end with this exact compact block (never ask chatty follow-up questions on a successful Phase):
 
 ```markdown
 ### Phase <N> Handoff
+- **Risk tier executed:** `Low | Medium | High` *(note if escalated)*
 - **Completed:** <Task IDs + commit SHAs & messages>
 - **Files / APIs touched:** <concise list of created/modified files and key exported symbols>
-- **Deviations / Gotchas:** <minor SPEC/plan deviations, build/test quirks, `shortcut:` comments introduced, or `none`>
+- **Active invariants / Gotchas:** <invariants discovered, minor SPEC/plan deviations, build/test quirks, `shortcut:` comments, or `none`>
 - **Guides checked:** <exact file paths applied — e.g. `newly read: <paths>; carried-over: <paths>` when reused, or `none (no repo guide files found)`>
 - **ADRs:** <Intermediate: `deferred to final implementation phase (emergent candidates: <list or none>)` | Final: `<file paths created/promoted/updated>` or `none (<concrete reason>)`>
 - **Skipped / Risks:** <1-2 lines: what was skipped or not checked, and any risk the user/next phase must know>
 ```
 
-If `dev-executor` hits an unresolved blocker after max 3 debug attempts, append:
+If `dev-executor` hits a **Pre-Edit Surface Escalation** (a `Low`/`Medium` Phase needs to touch a `High`-risk surface), stop **before editing that file** and return:
 
 ```markdown
-### Blocker Diagnosis (Halted — Max Retries Reached)
+### Risk Escalation Requested (`<Current Tier>` -> `High`)
+- **Task:** `Task <M>`
+- **High-Risk Surface Detected:** `<file path / subsystem>` — <1-line reason (e.g. auth middleware, DB migration, multi-tenant query)>
+- **Working Tree State:** Clean / prior completed tasks committed; no edit made to the escalated surface yet.
+```
+
+If `dev-executor` hits an unresolved verification failure (after attempt 2 on `Low`/`Medium` for failure escalation, or after attempt 3 on `High`), append:
+
+```markdown
+### Blocker Diagnosis (`Escalation Requested` | `Halted — Max Retries Reached`)
 - **Failing Task:** `Task <M>` (left unchecked `- [ ]`)
+- **Attempts Used:** `<2 of 3 (requesting High-tier retry)` | `3 of 3 (halted)>`
 - **Root Cause Hypothesis:** <concise diagnosis>
 - **Command & Exact Error:** `<command>` -> `<error summary>`
 - **Working Tree State:** <modified/untracked files preserved for inspection; no `git reset --hard` performed>
@@ -143,14 +159,14 @@ If `dev-executor` hits an unresolved blocker after max 3 debug attempts, append:
 
 ## 4. `dev-reviewer` Unified Audit Report Contract (Phase A)
 
-All findings across **Spec Traceability**, **Security**, **Non-Security (`ponytail-review`)**, **Anti-Weakening**, **Guide Compliance**, and **ADR Audit** share ONE numbered report with zero overlap:
+All findings across **Spec Traceability**, **Security** (`security-review.md` when any of the 7 Security Tripwires fire), **Non-Security** (`review-kit.md`), **Anti-Weakening**, **Guide Compliance**, and **ADR Audit** share ONE numbered report with zero overlap:
 
 ### Severity Mapping Table
 
 | Bucket | Includes |
 |---|---|
-| **Must fix** | Security `critical` / `high` (concrete trust-boundary evidence); Bugs; Data Loss; Scale crash at expected load; Missing SPEC / Acceptance Criterion; Anti-Weakening violation (`@ts-ignore`, `# type: ignore`, `# noqa`, `eslint-disable`, `test.skip`, lowered test severity, weakened assertions, swallowed errors, stubs); Hard repo guide violation; Unintended `Accepted` ADR violation. |
-| **Should fix** | Security `medium` (concrete evidence); Missing Test for risky logic; Real Speed issue; Duplication / YAGNI / Bloat (`ponytail-review`); Coding convention guide violation; Unpromoted `Proposed` ADR; Intentional ADR change missing supersede; High-risk `shortcut:` (security, data loss, public contract, hard-to-reverse) without ADR. |
+| **Must fix** | Security `critical` / `high` (concrete 6-element trust-boundary evidence); Bugs; Data Loss; Scale crash at expected load; Missing SPEC / Acceptance Criterion; Anti-Weakening violation (`@ts-ignore`, `# type: ignore`, `# noqa`, `eslint-disable`, `test.skip`, lowered test severity, weakened assertions, swallowed errors, stubs); Hard repo guide violation; Unintended `Accepted` ADR violation. |
+| **Should fix** | Security `medium` (concrete evidence); Missing Test for risky logic; Real Speed issue; Duplication / YAGNI / Bloat; Coding convention guide violation; Unpromoted `Proposed` ADR; Intentional ADR change missing supersede; High-risk `shortcut:` (security, data loss, public contract, hard-to-reverse) without ADR. |
 | **Nice to have** | Security `low` / `informational`; Small speed-ups; Minor simplifications. |
 | **Needs Validation** *(unrated — NO severity assigned)* | Source-grounded security boundary hypothesis blocked by missing external/deployment visibility (include missing fact + safe local/owner validation plan). |
 
@@ -161,11 +177,12 @@ All findings across **Spec Traceability**, **Security**, **Non-Security (`ponyta
 
 **What this change does:** <2-3 plain sentences explaining the feature diff>
 **Diff scope:** `<base_ref>...HEAD` (+ uncommitted if any) | **Assumed load:** <single-user / multi-user / batch / etc.>
+**Security tripwire:** `CLEAR` | `ACTIVE (Triggers: #<list>; loaded: security-review.md [+ niche cards])`
 
 ### Must fix
 1. **<Short title>** `[Category]` (`<file:line>`)
    - **What this is:** <1-2 short sentences of context>
-   - **Problem:** <Concrete failure case, violated SPEC/guide/ADR section, or trust-boundary exploit path>
+   - **Problem:** <Concrete failure case, violated SPEC/guide/ADR section, or 6-element trust-boundary exploit path>
    - **Fix:** <Smallest effective fix>
    - **If we skip it:** <Concrete user/system consequence>
 
@@ -185,4 +202,4 @@ All findings across **Spec Traceability**, **Security**, **Non-Security (`ponyta
 - **Guides checked:** <exact paths>
 - **ADRs:** <audit result — clean / created / promoted / superseded / missing>
 ```
-*(Skip any empty bucket. If zero findings across all buckets, output `What this change does:`, `Looks good. Ship.`, one line on what was checked, plus `Guides checked:` and `ADRs:`.)*
+*(Skip any empty bucket. If zero findings across all buckets, output `What this change does:`, `Security tripwire:`, `Looks good. Ship.`, one line on what was checked, plus `Guides checked:` and `ADRs:`.)*

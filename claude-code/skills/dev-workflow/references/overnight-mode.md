@@ -22,7 +22,7 @@ Trigger: `/dev-workflow overnight-prep <F1, F2, ...>`
 4. **Adaptive Human-Decision Interview (1 Question at a Time in Plain Chat — Confidence-Driven):**
    - Ask ONLY about high-level SPEC, contract, scope, or expensive-to-reverse decisions across the queue.
    - **NEVER fix or announce a total question count** (strictly FORBIDDEN to write *"Question 1 of 3"*, *"1/3"*, or *"I have N questions"*).
-   - **Required format on EVERY turn:** `Understanding` + `Confidence: ~<XX>% (still unclear: ...)` -> **Context / Why** (naming which `FX`) -> **Question** -> **Options A–C/D (+ Recommendation)**. Never use `AskUserQuestion`.
+   - **Required format on EVERY turn:** `Understanding` + `Confidence: ~<XX>% (still unclear: ...)` -> **Context / Why** (naming which `FX`) -> **Question** -> **Options A–C/D (+ Recommendation)**. Never use `ask_question` / `AskUserQuestion`.
    - **Dynamic Re-Evaluation:** After every user answer, honestly re-score `Confidence`. If the answer opens a new downstream consequence/ambiguity, hold or lower `Confidence < 95%`, list the new gap in `still unclear:`, and ask the follow-up. Stop interviewing **ONLY** when `Confidence >= 95%` across the queue (zero foreseeable executor guesswork).
 5. **Write Lean `tasks/overnight_brief.md` (`<= 3 KB` Hard Diet):**
    - **FORBIDDEN in `overnight_brief.md`:** Do NOT duplicate SPEC paragraphs, file trees, SQL schemas, or long acceptance criteria (those belong in `plan.md`/`todo.md` at Just-in-Time planning — never double-write!).
@@ -66,7 +66,7 @@ Trigger:
    - Queue item 1 branches from integration branch (`staging` if present, else `main`), `Base ref: <parent> (<sha>)`.
    - Dependent item `k` branches from item `k-1`'s finished branch (`Base ref: <feat-k-1-branch> (<sha>)`), so `dev-reviewer` audits ONLY item `k`'s incremental diff once at the end of `FX`.
 3. **Smart `dev-planner` Reuse (Same Milestone `MX`):**
-   - Reuse the **same `dev-planner`** (via the `Agent` tool's `resume` parameter) for up to **2–3 consecutive `FX` items within the same Milestone `MX`** so `AGENTS.md`, core guides, and `overnight_brief.md` stay warm in cache!
+   - Reuse the **same `dev-planner`** (`send_message` in Antigravity / `resume` in Claude Code) for up to **2–3 consecutive `FX` items within the same Milestone `MX`** so `AGENTS.md`, core guides, and `overnight_brief.md` stay warm in cache!
    - Spawn a **fresh `dev-planner`** when switching Milestones (`M0 -> M1`), after 3 consecutive `FX` items, or after a `TIER_3_HALT`.
 4. **Section-Scoped Pointers Only:** Pass exact `ROADMAP.md` line ranges + pinned `SPEC §` / UI pointers from `overnight_brief.md` to `dev-planner`, `dev-executor`, and `dev-reviewer` so NO subagent reads an entire 900-line roadmap or raw unrelated SPEC chapters.
 5. **Never Guess on Tier 3 Red-Lines:** Apply the **3-Tier Decision Guardrails** below whenever an unforeseen ambiguity arises during Just-in-Time planning.
@@ -87,11 +87,11 @@ Initialize `tasks/overnight_report.md` before item 1 starts and update it after 
 
 1. **Branch Setup (`k`):** Confirm clean working tree, resolve parent ref (`<integration_branch>` for `k = 1`, or `<feat-(k-1)-branch>` for dependent `k > 1`), and record `<base_ref>`.
 2. **Just-in-Time Planning (`dev-planner` in `overnight` mode — Reuse up to 2–3 `FX` in same `MX`):**
-   - Pass item `k`'s `FX` ID, `<base_ref>`, exact `ROADMAP.md` line/section pointer, `tasks/overnight_brief.md` Locked Decisions, and the concise `## Execution Log` + `Accepted` ADR paths from item `k-1`.
-   - Remind `dev-planner` to enforce `Pointer > Prose` (`Compact <= 40` lines / `Full <= 80` lines), map `[FX.1..m]` to `Phase 1..m`, distill any Frontend-First UI files ONCE into `## UI-to-API/DB Contract`, and apply 3-Tier Decision Guardrails.
+   - Pass item `k`'s `FX` ID, `<base_ref>`, exact `ROADMAP.md` line/section pointer, `tasks/overnight_brief.md` Locked Decisions, and the concise `## Context Digest` + `Accepted` ADR paths from item `k-1`.
+   - Remind `dev-planner` to enforce `Pointer > Prose` (`Compact <= 40` lines / `Full <= 80` lines), map `[FX.1..m]` to `Phase 1..m` with per-Phase `Risk: Low | Medium | High` tags, distill any Frontend-First UI files ONCE into `## UI-to-API/DB Contract`, and apply 3-Tier Decision Guardrails.
    - On `TIER_3_HALT`: log to `tasks/overnight_report.md` (`HALTED — TIER 3`) and **stop the queue**.
-3. **Phase-by-Phase Execution (`dev-executor`):**
-   - Run standard Step 2 loop (**Reuse-by-Default Single Feature Executor** across `Phase 1..m` within `FX` with explicit `Already loaded` vs `New delta` reads, Lazy-Load Skills, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
+3. **Phase-by-Phase Execution (`dev-executor` with Per-Phase Risk-Based Routing):**
+   - Run standard Step 2 loop (Per-Phase `Low`/`Medium`/`High` routing + One-Way Auto-Escalation, Reuse-by-Default Single Feature Executor with explicit `Already loaded` vs `New delta` reads, Lazy-Load References, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
    - On blocker after 3 retries: preserve working tree, log `Blocker Diagnosis` to `tasks/overnight_report.md` (`HALTED — EXECUTOR BLOCKER`), and **stop the queue**.
 4. **Single Final `FX` Review (`dev-reviewer` in `autopilot` mode — ONCE at end of `FX`):**
    - Run standard Step 3 across `<base_ref>...HEAD` (5-axis audit, max 2 fix rounds).
