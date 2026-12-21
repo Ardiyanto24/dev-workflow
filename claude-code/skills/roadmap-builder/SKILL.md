@@ -47,9 +47,9 @@ Every project — regardless of domain — uses the exact same 3 levels:
    - **`Frontend-First`** (repo declares Frontend-First or contains agreed UI designs/mockups): Every `MX` and `FX` MUST pin exact UI design file paths so `dev-planner` reads UI first to catch unmapped backend/DB requirements.
    - **`Contract/Pipeline-First`** (Data Engineering, Backend API, CLI, Infra): Pin exact `SPEC` section numbers and domain `GUIDE` paths.
 
-### Step 2: Strategic Clarification (Only If High-Level Gaps Exist)
-- If `SPEC` and product docs already define scope, MVP boundaries, and module priorities clearly, skip interviewing.
-- If strategic gaps remain (MVP vs V2 scope, module priority order, infra/budget constraints), ask **strictly one question at a time in plain chat** (`Context / Why` -> `Question` -> `Options A–C/D + Recommendation`; never use `AskUserQuestion`).
+### Step 2: Strategic Clarification (Confidence-Driven — Only If High-Level Gaps Exist)
+- If `SPEC` and product docs already give `>= 95%` confidence on scope, MVP boundaries, and module priorities, skip interviewing.
+- If strategic gaps remain (`Confidence < 95%`), ask **strictly one question at a time in plain chat** showing `Understanding` + `Confidence: ~<XX>% (still unclear: ...)` -> `Context / Why` -> `Question` -> `Options A–C/D (+ Recommendation)`. **NEVER** announce a fixed total question count (`1 of 3` / `1/3`), never use `AskUserQuestion`, and re-evaluate `Confidence` dynamically after each answer until `>= 95%`.
 
 ### Step 3: Dependency Map & Execution Waves
 - Distinguish **hard dependencies** (`-->`: upstream must finish first) from **soft / additive dependencies** (`-.->`: can start in parallel or wire additively later).

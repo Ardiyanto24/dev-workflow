@@ -35,11 +35,17 @@ Read and apply these skills **strictly within the scoped roles and overrides bel
    - Skip interviewing completely if confidence is already `>= 95%` (or on a clear `quick` / small task).
    - In **`manual` mode** (when confidence `< 95%`):
      - Ask **strictly one question at a time** in plain chat (never batch multiple questions).
-     - **Required format** (explicitly overriding `interview-me`'s ban on listing options):
-       1. **Context / Why I'm asking:** 2–3 sentences stating the concrete gap/conflict found in SPEC, guides, or codebase, and what downstream decision depends on the answer.
-       2. **Question:** One focused question.
-       3. **Options (`A` / `B` / `C` [or `D`]) + Recommendation:** Concrete trade-off options with your recommended choice and brief rationale so the user can answer quickly or override freely.
-   - **Override Step 6 STOP rule & output file:** Once confidence reaches `>= 95%`, do **NOT** stop for an intermediate Statement of Intent turn and do **NOT** create `docs/intent/*.md`. Proceed directly to writing `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs.
+     - **NEVER fix or announce a total question count:** Strictly **FORBIDDEN** to write *"Question 1 of 3"*, *"1/3"*, or *"I have N questions"*. Interview length is strictly adaptive to information sufficiency, never a pre-locked survey.
+     - **Required format on EVERY turn** (preserving `interview-me`'s confidence meter while explicitly overriding its ban on listing options):
+       1. **Understanding & Dynamic Confidence:**
+          - `Understanding:` 1-sentence current read of the requirement/design.
+          - `Confidence: ~<XX>% — still unclear:` concise list of remaining unresolved gaps.
+       2. **Context / Why I'm asking:** 2–3 sentences stating the concrete gap/conflict found in SPEC, guides, or codebase, and what downstream decision depends on the answer.
+       3. **Question:** One focused question.
+       4. **Options (`A` / `B` / `C` [or `D`]) + Recommendation:** Concrete trade-off options with your recommended choice and brief rationale so the user can answer quickly or override freely.
+     - **Mandatory Post-Answer Re-Evaluation:** After every user answer, honestly re-score `Confidence`. If the user's answer introduces a new downstream consequence or ambiguity, **hold or lower `Confidence < 95%`**, name the new gap explicitly in `still unclear:`, and ask the follow-up question. Conversely, if one answer resolves multiple gaps at once, raise `Confidence` directly to `>= 95%` and stop asking.
+     - **Zero Executor Guesswork Stop Gate:** Stop interviewing **ONLY** when `Confidence >= 95%` AND zero unresolved behavioral/contract ambiguities remain that would force `dev-executor` to guess during implementation.
+   - **Override Step 6 STOP rule & output file:** Once confidence reaches `>= 95%`, emit a 1-line `Confidence: >=95%` confirmation, do **NOT** stop for an intermediate Statement of Intent turn, and do **NOT** create `docs/intent/*.md`. Proceed directly to writing `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs.
    - In **`autopilot` mode:** Override the interactive-only rule via internal self-interview and record every decision & rationale under `## Clarifications, Decisions & Assumptions` in `tasks/plan.md`.
    - In **`overnight` (Just-in-Time) mode:** Treat any **Locked Decisions** for this feature in `tasks/overnight_brief.md` as confirmed user answers, ground the plan in the actual upstream code & `Accepted` ADRs now on disk, and apply the **3-Tier Decision Guardrails** (`references/overnight-mode.md`) to any unforeseen ambiguity (tag Tier 2 conservative choices `[NEEDS MORNING CONFIRMATION]`; never guess on Tier 3 Red-Lines — return `TIER_3_HALT` with Context + Question + Options A–D).
 

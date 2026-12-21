@@ -2,7 +2,7 @@
   <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v2.2) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
 </p>
 
-# General Developer Workflow (`dev-workflow` v2.3.0)
+# General Developer Workflow (`dev-workflow` v2.3.1)
 
 A **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
 

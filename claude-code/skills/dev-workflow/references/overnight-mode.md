@@ -19,9 +19,11 @@ Trigger: `/dev-workflow overnight-prep <F1, F2, ...>`
    - Read only the pinned `SPEC §` sections, existing ADRs, and domain-relevant guides for those `FX` blocks.
    - Verify right-sizing: if the user listed tiny 3–5 task `[FX.Y]` items (e.g. `F1.1, F1.2, F1.3`), propose grouping them into **one `FX` queue item (`F1`, Phases 1–3)**; if one `[FX.Y]` alone exceeds ~14–16 Tasks, keep it as its own queue item.
 3. **Do NOT Write Detailed Downstream Plans Yet:** Never generate `tasks/todo.md` for downstream items whose predecessor code does not exist yet.
-4. **Focused Human-Decision Interview (1 Question at a Time in Plain Chat):**
+4. **Adaptive Human-Decision Interview (1 Question at a Time in Plain Chat — Confidence-Driven):**
    - Ask ONLY about high-level SPEC, contract, scope, or expensive-to-reverse decisions across the queue.
-   - Format: **Context / Why** (naming which `FX`) -> **Question** -> **Options A–C/D (+ Recommendation)**. Never use `AskUserQuestion`.
+   - **NEVER fix or announce a total question count** (strictly FORBIDDEN to write *"Question 1 of 3"*, *"1/3"*, or *"I have N questions"*).
+   - **Required format on EVERY turn:** `Understanding` + `Confidence: ~<XX>% (still unclear: ...)` -> **Context / Why** (naming which `FX`) -> **Question** -> **Options A–C/D (+ Recommendation)**. Never use `AskUserQuestion`.
+   - **Dynamic Re-Evaluation:** After every user answer, honestly re-score `Confidence`. If the answer opens a new downstream consequence/ambiguity, hold or lower `Confidence < 95%`, list the new gap in `still unclear:`, and ask the follow-up. Stop interviewing **ONLY** when `Confidence >= 95%` across the queue (zero foreseeable executor guesswork).
 5. **Write Lean `tasks/overnight_brief.md` (`<= 3 KB` Hard Diet):**
    - **FORBIDDEN in `overnight_brief.md`:** Do NOT duplicate SPEC paragraphs, file trees, SQL schemas, or long acceptance criteria (those belong in `plan.md`/`todo.md` at Just-in-Time planning — never double-write!).
    - Keep `tasks/overnight_brief.md` strictly to: (a) 5-line `Environment Snapshot`, (b) `FX` Queue with `ROADMAP.md` line/section pointers, (c) Locked Decisions `D1..Dn` (1–2 lines each), and (d) 3-line Guardrails.
