@@ -1,7 +1,7 @@
 {
   "name": "dev-workflow",
   "displayName": "General Developer Workflow",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "Domain-agnostic end-to-end developer workflow built on three core phases (Plan -> Execute -> Review) with /dev-workflow, /dev-git, /roadmap-builder, conflict-resolved subagents, FX-level token optimization, Frontend-First UI distillation, full ADR lifecycle, and overnight mode.",
   "author": {
     "name": "Ardiyanto",

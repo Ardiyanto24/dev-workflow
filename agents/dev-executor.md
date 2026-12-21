@@ -64,11 +64,13 @@ Never do any of the following to make verification pass:
 - Skip, delete, or comment out failing tests (`test.skip`, `xit`, `pytest.mark.skip`), or lower test severity (e.g., `error` -> `warn`).
 - Weaken assertions, swallow exceptions silently, or leave unimplemented stubs/placeholder returns.
 
-## Pre-Code Guide & Rules Read Gate (Fresh vs Reused Delta Read + Cross-Domain Safety Net)
+## Pre-Code Guide & Rules Read Gate (Fresh vs Reused Zero-Re-Read Delta Gate)
 
 Before editing **any** code in a Phase:
 1. **If fresh executor:** Read `AGENTS.md` / `CLAUDE.md` (if present), only the pinned sections of guides listed in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line (including `GIT_GUIDE.md` if present), plus prior-Phase handoff notes (or `## Execution Log` in `tasks/plan.md`).
-2. **If reused from a previous Phase (Delta Read):** Do **NOT** waste tokens re-reading guides already read earlier in this same conversation; you **MUST** read any **newly listed** guide in Phase `i`'s `Guides to read:` before editing code, and report both newly read and carried-over guides under `Guides checked:`.
+2. **If reused from a previous Phase (`REUSED EXECUTOR` — STRICT ZERO-RE-READ):**
+   - **FORBIDDEN** to call `read_file` again on any skill (`dev-git`, `ponytail`, `incremental-implementation`), `tasks/plan.md`, ADR, or guide listed under `Already loaded (DO NOT re-read):` — those are already in your conversation context.
+   - Read **ONLY** the file(s) listed under `New delta to read before coding:` (skip straight to the first unchecked Task of Phase `i` when `"none"`), and report both newly read and carried-over guides under `Guides checked:`.
 3. **Frontend-First UI Read Discipline (Token Saver):** During DB, Backend, or Infra Phases, rely on the distilled **`## UI-to-API/DB Contract`** table in `tasks/plan.md` — do **NOT** read raw UI HTML/mockup design files until executing a Frontend UI Phase.
 4. **Cross-Domain Boundary Safety Net:** If implementing a Task unexpectedly requires editing a file in another domain whose guide was not pinned in `Guides to read:`, stop and check/read that domain's guide (e.g., under `docs/guide/`) **before** editing that file, then include it in `Guides checked:`.
 5. Honor all non-negotiable constraints from those guides (`SPEC > Repo Guides > dev-git > generic skills`).

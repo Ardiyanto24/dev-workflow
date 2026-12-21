@@ -91,7 +91,7 @@ Initialize `tasks/overnight_report.md` before item 1 starts and update it after 
    - Remind `dev-planner` to enforce `Pointer > Prose` (`Compact <= 40` lines / `Full <= 80` lines), map `[FX.1..m]` to `Phase 1..m`, distill any Frontend-First UI files ONCE into `## UI-to-API/DB Contract`, and apply 3-Tier Decision Guardrails.
    - On `TIER_3_HALT`: log to `tasks/overnight_report.md` (`HALTED — TIER 3`) and **stop the queue**.
 3. **Phase-by-Phase Execution (`dev-executor`):**
-   - Run standard Step 2 loop (Smart Hybrid Reuse across `Phase 1..m` within `FX`, Delta Guide Read, Lazy-Load Skills, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
+   - Run standard Step 2 loop (**Reuse-by-Default Single Feature Executor** across `Phase 1..m` within `FX` with explicit `Already loaded` vs `New delta` reads, Lazy-Load Skills, Anti-Weakening Guard, max 3 debug retries, Mandatory ADR Gate on final Phase).
    - On blocker after 3 retries: preserve working tree, log `Blocker Diagnosis` to `tasks/overnight_report.md` (`HALTED — EXECUTOR BLOCKER`), and **stop the queue**.
 4. **Single Final `FX` Review (`dev-reviewer` in `autopilot` mode — ONCE at end of `FX`):**
    - Run standard Step 3 across `<base_ref>...HEAD` (5-axis audit, max 2 fix rounds).

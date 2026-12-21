@@ -2,7 +2,7 @@
   <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v2.2) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
 </p>
 
-# General Developer Workflow (`dev-workflow` v2.3.1)
+# General Developer Workflow (`dev-workflow` v2.3.2)
 
 A **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
 
@@ -19,7 +19,7 @@ Designed to work across **any engineering domain** — backend, frontend, data e
 Adding 7–9 rigid phases slows iteration, burns cold-start tokens, and loses context across handoffs. Instead, **General Developer Workflow** keeps a crisp **3-phase core** while folding specialized discipline cleanly inside each role:
 
 - **`dev-planner` (Plan):** Reads existing repo `SPEC` (strictly read-only, section-scoped), guides, ADRs, and codebase; in **Frontend-First** repos reads agreed UI designs FIRST and distills them once into `## UI-to-API/DB Contract` (`[UI-GAP]` additive mapping); clarifies gaps one question at a time in chat (`Context -> Question -> Options A–D`); drafts `Status: Proposed` ADRs for expensive-to-reverse decisions; outputs lean `Pointer > Prose` Compact (`<= 40` lines) or Full (`<= 80` lines) `tasks/plan.md` + `tasks/todo.md` (1 `FX` = 1 plan).
-- **`dev-executor` (Execute):** Runs Phase-by-Phase and Task-by-Task with Smart Hybrid Executor Reuse (Delta Guide Read + Cross-Domain Safety Net + UI Read Discipline), Lazy-Loaded conditional skills, `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, bounded root-cause debugging (max 3 retries), atomic commits (`Repo GIT_GUIDE.md > dev-git`), and a Mandatory ADR Gate on the final implementation Phase.
+- **`dev-executor` (Execute):** Runs Phase-by-Phase and Task-by-Task with **Reuse-by-Default Single Feature Executor** (explicit `Already loaded` vs `New delta` reads + Cross-Domain Safety Net + UI Read Discipline — resets fresh only at `>= 12` Tasks / `>= 4` Phases, heavy debugging, or an unrelated subsystem), Lazy-Loaded conditional skills, `ponytail` minimalism, Pragmatic Testing, Anti-Weakening Guard, bounded root-cause debugging (max 3 retries), atomic commits (`Repo GIT_GUIDE.md > dev-git`), and a Mandatory ADR Gate on the final implementation Phase.
 - **`dev-reviewer` (Review):** Runs **once per `FX` work block** across `<base_ref>...HEAD` + uncommitted changes; performs a unified 5-axis Phase A Read-Only Audit (**Spec & Acceptance Criteria Traceability**, **Security**, **`ponytail-review` Non-Security**, **Anti-Weakening**, **Guide Compliance & ADR Lifecycle**) plus optional Phase B minimal auto-fix (max 2 rounds).
 - **`/dev-git` (Git Discipline):** Lightweight, repo-aware git skill (`Repo GIT_GUIDE.md > dev-git`) covering safe branching, local staged-diff & secret checks, anti-data-in-git, atomic Conventional Commits, and no-evidence-destruction failure rules.
 - **`/roadmap-builder` (Universal Roadmap Standard):** Builds or standardizes a token-friendly `docs/ROADMAP.md` using the universal 3-level hierarchy (**`MX` Milestone -> `FX` Work Block [~6–16 Tasks, 1 `/dev-workflow` cycle] -> `[FX.Y]` Slice**) with an Execution Index Table, section-level `SPEC`/`GUIDE`/UI pointers, Mermaid dependency graph, Execution Waves, and Safe-Stop Guarantees across Web, Data Engineering, Backend, Mobile, and Infra projects.

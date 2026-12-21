@@ -42,7 +42,7 @@ Resolve the mode from the user's request before starting:
 
 ## Hard Invariants
 
-1. **Phase-by-Phase, Task-by-Task Execution (Smart Hybrid Reuse):** Execute implementation Phases strictly in order (`Phase 1` -> ... -> `Phase N`). Reuse the same `dev-executor` (via `send_message`) for consecutive Phases when the domain is the same or overlapping and the previous Phase ran cleanly; spawn a **fresh** `dev-executor` only on a clean non-overlapping domain switch, after a heavy debug/error Phase, or after 2–3 consecutive Phases in the same executor. Within a Phase, `dev-executor` runs strictly Task-by-Task, verifies each task, checks off `[x]` in `tasks/todo.md`, and commits atomically.
+1. **Phase-by-Phase, Task-by-Task Execution (Reuse-by-Default Single Feature Executor):** Execute implementation Phases strictly in order (`Phase 1` -> ... -> `Phase N`). Spawn **ONE `dev-executor`** (`Role: "Feature Executor"`) and **ALWAYS reuse that same subagent via `send_message`** for every subsequent Phase of the feature — **FORBIDDEN** to spawn a new `dev-executor` unless a Hard Reset Trigger fires (`>= 12` cumulative Tasks or `>= 4` Phases completed in that executor, heavy debugging/noisy error logs in Phase `i-1`, or a 100% unrelated subsystem switch). Within a Phase, `dev-executor` runs strictly Task-by-Task, verifies each task, checks off `[x]` in `tasks/todo.md`, and commits atomically.
 2. **Single Final Review (Per `FX` Work Block):** Never invoke `dev-reviewer` mid-feature or separately for tiny `[FX.Y]` slices inside the same `FX` block. Invoke `dev-reviewer` **only once** at the end of the `FX` work block, strictly after **100%** of implementation/test/doc/ADR checklist items in `tasks/todo.md` are `[x]` (except explicit `/dev-workflow review`).
 3. **Full Feature Diff & Persisted `Base ref`:** Always record `Base ref: <branch> (<short-sha>)` in `tasks/plan.md` before Phase 1 makes its first commit, and pass `<base_ref>...HEAD` + uncommitted changes to `dev-reviewer` so cross-session resumes review the entire feature.
 4. **Read-Only SPEC & End-to-End ADR Lifecycle:** Existing repo SPEC files are strictly read-only. `dev-planner` drafts `Status: Proposed` ADRs -> `dev-executor` promotes them to `Accepted` and adds emergent ADRs at the final implementation Phase -> `dev-reviewer` audits compliance/supersede and updates ADRs if review fixes alter design/security boundaries.
@@ -97,23 +97,27 @@ Resolve the mode from the user's request before starting:
 1. Parse ordered implementation Phases (`Phase 1` .. `Phase N`) from `tasks/todo.md`, strictly excluding `## Post-Review Release & Archive`.
 2. Update `update_steps` so each remaining Phase is visible as its own step, followed by Final Review and Handoff.
 3. Confirm `<base_ref>` from `tasks/plan.md` before Phase 1 makes its first commit (if Task 1 creates a new branch from `staging`/`main`, ensure `Base ref:` in `tasks/plan.md` reflects that true parent ref).
-4. For each implementation Phase `i` in order that still contains any unchecked `- [ ]` item:
+4. Track `executor_id` (the subagent's `conversationId`), `executor_tasks_done`, `executor_phases_done`, and `loaded_docs[]` across the loop. For each implementation Phase `i` in order that still contains any unchecked `- [ ]` item:
    1. Mark Phase `i` as `in_progress` in `update_steps`.
-   2. Decide **Reuse vs Fresh** for `dev-executor`:
-      - **Reuse existing `dev-executor` via `send_message`** (using its `conversationId`) if ALL hold: (a) an active `dev-executor` completed Phase `i-1` cleanly without heavy debugging/noisy error logs, (b) Phase `i` stays in the same domain or overlaps with Phase `i-1` (e.g., primary Domain A touching Domain B files), and (c) that executor has completed fewer than 3 consecutive Phases (cap at 2–3 Phases per executor).
-      - **Invoke a fresh `dev-executor` via `invoke_subagent`** (`TypeName: "dev-executor"`, `Role: "Phase <i> Executor"`) if this is the first Phase executed, OR Phase `i` is a clean switch to an unrelated domain/stack with no code overlap, OR Phase `i-1` involved heavy debugging, OR the current executor has reached the 2–3 Phase cap.
+   2. Select **Reuse (DEFAULT)** vs **Fresh (Exception Only)** for `dev-executor`:
+      - **First executed Phase (`executor_id` unset):** Invoke `dev-executor` via `invoke_subagent` with `TypeName: "dev-executor"` and **`Role: "Feature Executor"`** *(NEVER name the role `"Phase 1 Executor"` — this single executor owns the feature across Phases)*.
+      - **Every subsequent Phase (`executor_id` already exists):** **ALWAYS reuse the same `dev-executor` via `send_message(Recipient: executor_id)`** — even though it is now `idle` after finishing Phase `i-1`. **FORBIDDEN** to call `invoke_subagent` again UNLESS at least one **Hard Reset Trigger** fired:
+        1. `executor_tasks_done >= 12` OR `executor_phases_done >= 4`, **OR**
+        2. Phase `i-1` involved heavy debugging, repeated failed retries, or massive noisy error logs, **OR**
+        3. Phase `i` switches to a **100% unrelated subsystem/stack with zero shared code** *(explicit non-trigger: writing unit/integration tests, validators, Dockerfiles, docs, or ADRs for code just written in Phases `1..i-1` is the **SAME feature — MUST REUSE**, never spawn fresh!)*.
    3. Prompt `dev-executor` with:
       - Target **ONLY Phase `i`** from `tasks/todo.md` (with `tasks/plan.md` and read-only SPEC paths as reference); stop cleanly after Phase `i`'s Checkpoint.
-      - Exact guide/rule paths pinned in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line:
-        - If **fresh:** require reading all pinned guides **before editing any code**.
-        - If **reused:** require a **Delta Guide Read** (skip re-reading guides already loaded in earlier Phases; read only newly listed guides for Phase `i` before editing any code) + Cross-Domain Safety Net.
-      - If **fresh**, include structured handoff context from Phases `1..i-1` (`Files / APIs touched`, `Deviations / Gotchas`, `shortcut:` comments, emergent ADR candidates).
+      - Exact guide/rule directives:
+        - **If fresh:** List exact guide/rule paths pinned in `tasks/plan.md` (`## Applicable Guides & Rules`) and Phase `i`'s `Guides to read:` line — require reading them **before editing any code** — plus structured handoff context from Phases `1..i-1` (`Files / APIs touched`, `Deviations / Gotchas`, `shortcut:` comments, emergent ADR candidates) if resuming after a reset.
+        - **If reused (`send_message`):** Explicitly pass these two lines:
+          - `REUSED EXECUTOR — Already loaded in your conversation (DO NOT re-read): <loaded_docs[] — e.g. AGENTS.md, GIT_GUIDE.md, WAREHOUSE_GUIDE.md, tasks/plan.md, ADR-NNN, dev-git, ponytail, incremental-implementation>`
+          - `New delta to read before coding: <only newly listed guide(s)/section(s) in Phase i not yet in loaded_docs[], or "none">`
       - Reminder of atomic Task-by-Task execution, `Repo GIT_GUIDE.md > dev-git`, Anti-Weakening Guard, Lazy-Load Skill discipline (read `debugging-and-error-recovery` only on failure; read `documentation-and-adrs` only on the final implementation Phase), max 3 debug retries per failing verification, and required `Phase <i> Handoff` closing block ([contracts.md](./references/contracts.md)).
       - If Phase `i` is the **final implementation Phase**, explicitly require the **Mandatory ADR Gate** (`Proposed` -> `Accepted` / resolved + emergent ADRs committed).
    4. Stop calling tools and wait for `dev-executor` to finish.
    5. **Phase Verification Guard:** Re-read `tasks/todo.md` and verify that **every** Task and Checkpoint checkbox inside Phase `i` is `[x]` and that the `Phase <i> Handoff` block (including `Guides checked:` and `ADRs:`) is present.
       - If `dev-executor` halted on a blocker (or exhausted 3 debug retries) or left unchecked items: **halt the pipeline immediately**, preserve working tree evidence, and surface the `Blocker Diagnosis` cleanly to the user. Never skip ahead.
-      - If Phase `i` is 100% `[x]`: append a concise 2–3 line entry for Phase `i` under `## Execution Log` in `tasks/plan.md` (so cross-session resume retains context), mark Phase `i` `done` in `update_steps`, and proceed automatically to Phase `i+1`.
+      - If Phase `i` is 100% `[x]`: update `executor_tasks_done`, `executor_phases_done`, and `loaded_docs[]`, append a concise 2–3 line entry for Phase `i` under `## Execution Log` in `tasks/plan.md` (so cross-session resume retains context), mark Phase `i` `done` in `update_steps`, and proceed automatically to Phase `i+1`.
 
 ### Step 3: Final Feature Review (`dev-reviewer`, Once at Completion)
 

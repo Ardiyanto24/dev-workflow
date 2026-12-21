@@ -1,6 +1,6 @@
 {
   "name": "dev-workflow",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "description": "General Developer Workflow for Claude Code — domain-agnostic end-to-end orchestration across three core phases (Plan -> Execute -> Review) with /dev-workflow, /dev-git, /roadmap-builder, conflict-resolved subagents, FX-level token optimization, Frontend-First UI distillation, full ADR lifecycle, and overnight mode.",
   "author": {
     "name": "Ardiyanto",
