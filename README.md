@@ -2,7 +2,7 @@
   <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v3.0) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
 </p>
 
-# General Developer Workflow (`dev-workflow` v3.0.0)
+# General Developer Workflow (`dev-workflow` v3.0.1)
 
 A **zero-dependency**, **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
 
@@ -48,8 +48,8 @@ Plus two standalone user-invocable skills bundled in the plugin:
 | `quick` | `/dev-workflow quick <request>` | Compact 1-Phase plan -> `dev-executor` -> `dev-reviewer` (`autopilot`) -> Release Gate |
 | `plan` | `/dev-workflow plan <request>` | Runs `dev-planner` only and stops after delivering `tasks/plan.md`, `tasks/todo.md`, and `Proposed` ADRs |
 | `review` | `/dev-workflow review` | Runs `dev-reviewer` directly against `<base_ref>...HEAD` + uncommitted changes on the active branch |
-| `overnight-prep` | `/dev-workflow overnight-prep <F1, F2, ...>` | 10–15 min pre-bed interview across an `FX` work-block queue -> writes lean `<= 3 KB` `tasks/overnight_brief.md` |
-| `overnight` | `/dev-workflow overnight [F1, F2, ...]` | Unattended Just-in-Time `FX`-level loop on stacked local branches with 3-Tier Guardrails & Morning Briefing (`tasks/overnight_report.md`, 100% local) |
+| `batch-prep` | `/dev-workflow batch-prep <F1, F2, ...>` | 10–15 min upfront interview across an `FX` work-block queue -> writes lean `<= 3 KB` `tasks/batch_brief.md` |
+| `batch` | `/dev-workflow batch [F1, F2, ...]` | Unattended Just-in-Time `FX`-level loop on stacked local branches with 3-Tier Guardrails & Batch Run Report (`tasks/batch_report.md`, 100% local) |
 
 *(Append `--risk=high` to force `High` tier across all Phases.)*
 
@@ -134,7 +134,7 @@ dev-workflow/
 │   │       ├── security-review.md           # dev-reviewer lazy (mandatory on trigger)
 │   │       ├── security-auth-protocol.md    # dev-reviewer niche card (Auth/HTTP)
 │   │       ├── security-ai-llm.md           # dev-reviewer niche card (AI/LLM/MCP)
-│   │       ├── overnight-mode.md
+│   │       ├── batch-mode.md
 │   │       └── release-checklist.md
 │   ├── dev-git/SKILL.md
 │   └── roadmap-builder/SKILL.md

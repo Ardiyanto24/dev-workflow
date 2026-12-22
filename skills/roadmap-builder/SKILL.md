@@ -3,7 +3,7 @@ name: roadmap-builder
 description: >-
   Builds or standardizes a token-friendly, domain-agnostic project ROADMAP.md
   using the universal 3-level hierarchy (MX Milestone -> FX Work Block -> [FX.Y]
-  Slice) tailored to feed cleanly into /dev-workflow and /dev-workflow overnight.
+  Slice) tailored to feed cleanly into /dev-workflow and /dev-workflow batch.
   Supports Frontend-First (Web/Mobile) and Contract/Pipeline-First (Data
   Engineering, Backend, CLI, Infra) projects. Use when creating a new roadmap,
   restructuring an existing roadmap, or adding new milestones.
@@ -58,7 +58,7 @@ Every project — regardless of domain — uses the exact same 3 levels:
   3. The longest **Critical Path**.
 
 ### Step 4: Write Token-Friendly `docs/ROADMAP.md`
-Follow this exact structure so downstream `/dev-workflow` and `overnight` agents can jump straight to a target `FX` without reading the entire file:
+Follow this exact structure so downstream `/dev-workflow` and `batch` agents can jump straight to a target `FX` without reading the entire file:
 
 1. **Frontmatter & Purpose:** Document ID, scope, version, paradigm (`Frontend-First` or `Contract/Pipeline-First`), and the 3-level hierarchy rule (`1 FX = 1 /dev-workflow cycle`).
 2. **Milestone Overview Table (`M0..Mn`):** `Milestone | Name | FX Blocks | Hard Prerequisites | Status`.
@@ -77,7 +77,7 @@ Follow this exact structure so downstream `/dev-workflow` and `overnight` agents
      - Per `[FX.Y]`: **Description** (2–3 crisp sentences) + **2–3 testable Success Criteria** (zero per-file tasks).
    - **Safe-Stop Guarantee:** What is stable if work stops here, and why unbuilt downstream milestones cause zero harm.
    - **Checkpoint Exit Criteria:** 3–5 concrete verification bullets.
-   - **External Prerequisites / `[Open]` Decisions:** Credentials, third-party accounts, or open decisions to close before entering `overnight-prep` for this Milestone.
+   - **External Prerequisites / `[Open]` Decisions:** Credentials, third-party accounts, or open decisions to close before entering `batch-prep` for this Milestone.
 
 ### Step 5: Self-Audit & User Approval Gate
 Before finishing, verify every box:

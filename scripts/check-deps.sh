@@ -10,7 +10,7 @@ OVERALL_MISSING=0
 
 INTERNAL_REFS=(
   "contracts.md"
-  "overnight-mode.md"
+  "batch-mode.md"
   "release-checklist.md"
   "plan-kit.md"
   "clean-execution.md"

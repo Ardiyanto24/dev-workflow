@@ -1,8 +1,8 @@
 {
   "name": "dev-workflow",
   "displayName": "General Developer Workflow",
-  "version": "3.0.0",
-  "description": "Zero-dependency, domain-agnostic end-to-end developer workflow (Plan -> Execute -> Review) with Per-Phase Risk-Based Routing, One-Way Auto-Escalation, 7-Trigger Fail-Closed Security Review, Context Digest blackboard, Frontend-First UI distillation, full ADR lifecycle, and overnight mode.",
+  "version": "3.0.1",
+  "description": "Zero-dependency, domain-agnostic end-to-end developer workflow (Plan -> Execute -> Review) with Per-Phase Risk-Based Routing, One-Way Auto-Escalation, 7-Trigger Fail-Closed Security Review, Context Digest blackboard, Frontend-First UI distillation, full ADR lifecycle, and batch mode.",
   "author": {
     "name": "Ardiyanto",
     "url": "https://github.com/Ardiyanto24"
@@ -11,6 +11,6 @@
   "suggestedPrompts": [
     "Use /dev-workflow to plan, implement phase-by-phase with risk-based routing, and review a feature end-to-end",
     "Use /dev-workflow quick to fast-track a small feature or bugfix with a compact plan",
-    "Use /dev-workflow overnight-prep to lock decisions across a feature queue before running overnight"
+    "Use /dev-workflow batch-prep to lock decisions across a feature queue before running unattended batch mode"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "dev-workflow",
-  "version": "3.0.0",
-  "description": "Zero-dependency General Developer Workflow for Claude Code — end-to-end orchestration (Plan -> Execute -> Review) with Per-Phase Risk-Based Routing, One-Way Auto-Escalation, 7-Trigger Fail-Closed Security Review, Context Digest blackboard, Frontend-First UI distillation, full ADR lifecycle, and overnight mode.",
+  "version": "3.0.1",
+  "description": "Zero-dependency General Developer Workflow for Claude Code — end-to-end orchestration (Plan -> Execute -> Review) with Per-Phase Risk-Based Routing, One-Way Auto-Escalation, 7-Trigger Fail-Closed Security Review, Context Digest blackboard, Frontend-First UI distillation, full ADR lifecycle, and batch mode.",
   "author": {
     "name": "Ardiyanto",
     "url": "https://github.com/Ardiyanto24"

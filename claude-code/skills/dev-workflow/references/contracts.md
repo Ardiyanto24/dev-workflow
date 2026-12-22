@@ -16,7 +16,7 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 # Implementation Plan: <FX / Feature Title>
 
 - **Base ref:** `<branch-name> (<short-sha>)`
-- **Workflow mode:** `semi-auto | autopilot | manual | quick | plan | overnight`
+- **Workflow mode:** `semi-auto | autopilot | manual | quick | plan | batch`
 - **Plan scale:** `Compact | Full`
 - **Highest phase risk:** `Low | Medium | High`
 - **SPEC / ROADMAP pointer(s):** `<exact file path + §section / line range, read-only>`

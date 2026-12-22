@@ -13,7 +13,7 @@ description: >-
 
 Coordinate the full development lifecycle across three self-contained, zero-dependency subagents — **`dev-planner`**, **`dev-executor`**, and **`dev-reviewer`** — with **Per-Phase Risk-Based Routing**, **One-Way Auto-Escalation**, and a **Fail-Closed Security Review**.
 
-Read [contracts.md](./references/contracts.md) when verifying plan/todo/handoff/review formats, read [release-checklist.md](./references/release-checklist.md) only when executing Step 5 after explicit user approval, and read [overnight-mode.md](./references/overnight-mode.md) only when running `overnight-prep` or `overnight`.
+Read [contracts.md](./references/contracts.md) when verifying plan/todo/handoff/review formats, read [release-checklist.md](./references/release-checklist.md) only when executing Step 5 after explicit user approval, and read [batch-mode.md](./references/batch-mode.md) only when running `batch-prep` or `batch`.
 
 ## Global Precedence Hierarchy
 
@@ -37,8 +37,8 @@ Resolve the mode (and any explicit `--risk=high` override) from the user's reque
 | **`quick`** | `/dev-workflow quick <request>` | `dev-planner` (Compact 1-Phase plan; skips interview if clear) -> auto `dev-executor` -> auto `dev-reviewer` (`autopilot`) -> Release Gate. |
 | **`plan`** | `/dev-workflow plan <request>` | Runs **Step 1 (`dev-planner`)** only and stops after delivering `tasks/plan.md`, `tasks/todo.md`, and any `Proposed` ADRs. |
 | **`review`** | `/dev-workflow review` | Jumps directly to **Step 3 (`dev-reviewer`, `manual` unless user asked `autopilot`)** against `<base_ref>...HEAD` + uncommitted changes. |
-| **`overnight-prep`** | `/dev-workflow overnight-prep <F1, F2, ...>` | Pre-bed interactive decision lock across an `FX` queue -> writes `tasks/overnight_brief.md`; see [overnight-mode.md](./references/overnight-mode.md). |
-| **`overnight`** | `/dev-workflow overnight [F1, F2, ...]` | Unattended multi-feature Just-in-Time `Plan -> Execute -> Review` loop on stacked local branches (100% local, zero push/PR/merge); see [overnight-mode.md](./references/overnight-mode.md). |
+| **`batch-prep`** | `/dev-workflow batch-prep <F1, F2, ...>` | Upfront interactive decision lock across an `FX` queue -> writes `tasks/batch_brief.md`; see [batch-mode.md](./references/batch-mode.md). |
+| **`batch`** | `/dev-workflow batch [F1, F2, ...]` | Unattended multi-feature Just-in-Time `Plan -> Execute -> Review` loop on stacked local branches (100% local, zero push/PR/merge); see [batch-mode.md](./references/batch-mode.md). |
 
 ---
 
@@ -72,14 +72,14 @@ Every `## Phase N` in `tasks/todo.md` carries a `Risk: Low | Medium | High` tag 
 3. **Full Feature Diff & Persisted `Base ref`:** Record `Base ref: <branch> (<short-sha>)` in `tasks/plan.md` before Phase 1's first commit, and pass `<base_ref>...HEAD` + uncommitted changes to `dev-reviewer`.
 4. **Shared Blackboard (`## Context Digest`):** After each Phase completes, update `## Context Digest` in `tasks/plan.md` (max 15 lines: `Files & Symbols`, `Active Invariants`, `Gotchas / Shortcuts`) so fresh executors and `dev-reviewer` never re-scan the repo from scratch.
 5. **Read-Only SPEC & End-to-End ADR Lifecycle:** Existing repo SPEC files are strictly read-only. `dev-planner` drafts `Proposed` ADRs -> `dev-executor` promotes to `Accepted` + adds emergent ADRs on final Phase -> `dev-reviewer` audits compliance/supersede.
-6. **Anti-Weakening & Release Gate:** Zero check-silencing or skipped tests. Never run `git push`, open/merge PRs, push tags, or archive `tasks/{plan,todo}.md` without explicit user confirmation after Step 4 *(exception: `overnight` mode local-only archive after `Verdict: Ship.`)*.
+6. **Anti-Weakening & Release Gate:** Zero check-silencing or skipped tests. Never run `git push`, open/merge PRs, push tags, or archive `tasks/{plan,todo}.md` without explicit user confirmation after Step 4 *(exception: `batch` mode local-only archive after `Verdict: Ship.`)*.
 
 ---
 
 ## Orchestration Procedure
 
 ### Step 0: Preflight, Mode, Dirty-Tree Guard & State Detection
-1. Resolve mode (and any `--risk=high` override). If `overnight-prep` or `overnight`, read [overnight-mode.md](./references/overnight-mode.md) and run it directly.
+1. Resolve mode (and any `--risk=high` override). If `batch-prep` or `batch`, read [batch-mode.md](./references/batch-mode.md) and run it directly.
 2. Inspect git state (`git status --short`, `git branch --show-current`, `git rev-parse --short HEAD`).
    - **Dirty-Tree Guard:** If unrelated uncommitted/untracked changes exist before Step 2, pause and ask the user how to handle them (stash, commit separately, or path-scoped staging).
 3. Check active `tasks/plan.md` and `tasks/todo.md` (`tasks/archive/` is historical only):

@@ -32,7 +32,7 @@ Resolve paths passed by the orchestrator (default Claude Code root: `~/.claude/s
    - Read existing ADRs, relevant codebase sections, and domain-relevant guides (`AGENTS.md`, `CLAUDE.md`, `GIT_GUIDE.md`, `docs/guide/*`). Pin exact guide paths + sections in `tasks/plan.md` (`## Applicable Guides & Rules`) and per Phase in `tasks/todo.md` (`Guides to read:`, including cross-domain files touched).
    - Never copy prior Phase counts or layouts from `tasks/archive/`.
 3. **Clarify & Triage:**
-   - Follow `plan-kit.md` §2 (`manual`: 1 question at a time with `Understanding` + `Confidence: ~XX%` + `Context / Why` + `Question` + `Options A–D (+ Recommendation)` until `>= 95%`, never fix a question count; `autopilot`: self-interview; `overnight`: honor `tasks/overnight_brief.md` Locked Decisions and 3-Tier Guardrails in `overnight-mode.md`).
+   - Follow `plan-kit.md` §2 (`manual`: 1 question at a time with `Understanding` + `Confidence: ~XX%` + `Context / Why` + `Question` + `Options A–D (+ Recommendation)` until `>= 95%`, never fix a question count; `autopilot`: self-interview; `batch`: honor `tasks/batch_brief.md` Locked Decisions and 3-Tier Guardrails in `batch-mode.md`).
    - Tag every `## Phase N` with `Risk: Low | Medium | High — <1-line objective reason>` and record `Highest phase risk:` in `tasks/plan.md`.
    - Enforce `Pointer > Prose` (`Compact <= 40` lines; `Full <= 80` lines; `6–10` lines per Task; `XS`/`S`/`M` only).
 4. **Write Approved Outputs ONLY:**
