@@ -64,7 +64,7 @@ Every `## Phase N` in `tasks/todo.md` carries a `Risk: Low | Medium | High` tag 
 
 ## Hard Invariants
 
-1. **Reuse-by-Default Single Feature Executor (Same Tier or Higher):** Execute implementation Phases strictly in order (`Phase 1` -> ... -> `Phase N`). Reuse the same `dev-executor` via `Agent(resume: executor_id)` whenever the next Phase has the **same or lower** tier than the active executor (`strong` may handle subsequent `Medium`/`Low` Phases without respawning). Spawn fresh **ONLY** when:
+1. **Reuse-by-Default Single Feature Executor (Same Tier or Higher):** Execute implementation Phases strictly in order (`Phase 1` -> ... -> `Phase N`). Reuse the same `dev-executor` via `SendMessage(to: executor_id)` whenever the next Phase has the **same or lower** tier than the active executor (`strong` may handle subsequent `Medium`/`Low` Phases without respawning). Spawn fresh **ONLY** when:
    - Escalating **upward** to a higher model tier (e.g. `fast` -> `balanced`/`strong`), **OR**
    - `executor_tasks_done >= 12` OR `executor_phases_done >= 4`, **OR**
    - Phase `i-1` involved heavy debugging / noisy error logs, **OR**
@@ -90,9 +90,9 @@ Every `## Phase N` in `tasks/todo.md` carries a `Risk: Low | Medium | High` tag 
    - **Existing `tasks/todo.md` for this work:** Resume at first incomplete Phase (Step 2), or jump to Step 3 if 100% `[x]`.
 
 ### Step 1: Planning (`dev-planner`)
-1. Invoke `dev-planner` via `Agent` (`subagent_type: "dev-planner"`):
+1. Invoke `dev-planner` via `Agent` (`subagent_type: "dev-planner"`, `description: "Feature Planner"`):
    - Pass the user's request, planner mode (`manual` / `autopilot` / `quick`), `<base_ref>`, exact `ROADMAP.md` pointers (if any), and paths to `~/.claude/skills/dev-workflow/references/plan-kit.md`, `contracts.md`, and lazy `adr-guide.md`.
-2. If `dev-planner` returns a clarification question, relay it verbatim in plain chat preserving `Understanding` + `Confidence` + `Context / Why` + `Question` + `Options A–D (+ Recommendation)`, then resume the same `dev-planner` via `Agent(resume: planner_id)`.
+2. If `dev-planner` returns a clarification question, relay it verbatim in plain chat preserving `Understanding` + `Confidence` + `Context / Why` + `Question` + `Options A–D (+ Recommendation)`, then resume the same `dev-planner` via `SendMessage(to: planner_id)`.
 3. Verify `tasks/plan.md` (`Base ref:`, `Highest phase risk:`, `## Applicable Guides & Rules`, `## Architecture Decisions`, empty `## Context Digest`, zero duplicate checkboxes) and `tasks/todo.md` (`Risk:` + `Guides to read:` per Phase, ADR gate in final Checkpoint, separated `## Post-Review Release & Archive`).
 4. **Mode / Approval Gate:**
    - `plan`: summarize plan + Phase risk map and stop cleanly.
@@ -103,12 +103,12 @@ Every `## Phase N` in `tasks/todo.md` carries a `Risk: Low | Medium | High` tag 
 1. Parse ordered implementation Phases (`Phase 1..N`) and their `Risk:` tags from `tasks/todo.md` (excluding `## Post-Review Release & Archive`).
 2. Track `executor_id`, `executor_tier`, `executor_tasks_done`, `executor_phases_done`, and `loaded_docs[]`. For each incomplete Phase `i`:
    1. Determine required tier (`Low` -> `fast`, `Medium` -> `balanced`, `High` -> `strong`, applying `--risk=high` if set).
-   2. **Reuse vs Fresh:** Reuse `executor_id` via `Agent(resume: executor_id)` unless unset, escalating to a higher model tier, or a Hard Reset Trigger fired. When spawning fresh, pass `model: "haiku"` for `Low` (`fast`) or omit/`inherit` for `Medium`/`High` (or `"opus"` if user requested).
+   2. **Reuse vs Fresh:** Reuse `executor_id` via `SendMessage(to: executor_id)` unless unset, escalating to a higher model tier, or a Hard Reset Trigger fired. When spawning fresh, pass `subagent_type: "dev-executor"`, `description: "Feature Executor"` (never a per-Phase title: the same executor carries later Phases), and `model: "haiku"` for `Low` (`fast`) or omit/`inherit` for `Medium`/`High` (or `"opus"` if user requested).
    3. Prompt `dev-executor` with:
       - Target **ONLY Phase `i`** + its `Risk:` tier + `tasks/plan.md` (including `## Context Digest`) & `tasks/todo.md`.
       - Reference paths under `~/.claude/skills/`: `dev-workflow/references/clean-execution.md`, `dev-git/SKILL.md`, plus lazy `debug-protocol.md` (on failure only) and `adr-guide.md` (final Phase only).
       - **If fresh:** Exact pinned guides (`## Applicable Guides & Rules` + Phase `i` `Guides to read:`) to read before coding.
-      - **If reused (`resume`):** Explicitly pass `REUSED EXECUTOR — Already loaded (DO NOT re-read): <loaded_docs[]>` and `New delta to read before coding: <delta or "none">`.
+      - **If reused (`SendMessage`):** Explicitly pass `REUSED EXECUTOR — Already loaded (DO NOT re-read): <loaded_docs[]>` and `New delta to read before coding: <delta or "none">`.
       - If final implementation Phase: require **Mandatory ADR Gate**.
    4. Run **Phase Verification Guard**:
       - **If `### Risk Escalation Requested`:** Upgrade Phase `i` to `High`, spawn/switch to `strong` executor, and re-run Phase `i`.
@@ -118,11 +118,11 @@ Every `## Phase N` in `tasks/todo.md` carries a `Risk: Low | Medium | High` tag 
 
 ### Step 3: Final Feature Review (`dev-reviewer`, Once at Completion)
 1. **Pre-Review Guard:** Confirm zero unchecked `- [ ]` items across all implementation Phases (unless standalone `review` mode).
-2. Invoke `dev-reviewer` **once** via `Agent` (`subagent_type: "dev-reviewer"`):
+2. Invoke `dev-reviewer` **once** via `Agent` (`subagent_type: "dev-reviewer"`, `description: "Feature Reviewer"`):
    - Pass review mode (`autopilot` for `semi-auto`/`autopilot`/`quick`; `manual` for `manual`/`review`), full diff scope (`<base_ref>...HEAD` + uncommitted), `Highest phase risk`, `tasks/plan.md` (`## Context Digest`, `## Applicable Guides & Rules`, ADRs), `tasks/todo.md`, and paths to `review-kit.md`, `contracts.md`, plus lazy `security-review.md`, `security-auth-protocol.md`, `security-ai-llm.md`, and `adr-guide.md`.
    - When `Highest phase risk` is `High`, explicitly instruct `dev-reviewer` to load `security-review.md` upfront.
 3. Handle result:
-   - `manual`: present Phase A report and wait for approval; resume same `dev-reviewer` via `Agent(resume: reviewer_id)` for approved fixes.
+   - `manual`: present Phase A report and wait for approval; resume same `dev-reviewer` via `SendMessage(to: reviewer_id)` for approved fixes.
    - `autopilot`: if unresolved `Must fix` remains after 2 rounds or architectural/SPEC escalation occurs, stop and surface clearly before Step 4.
 
 ### Step 4: Final Handoff (Release Gate)
