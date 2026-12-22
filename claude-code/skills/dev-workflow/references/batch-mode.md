@@ -10,14 +10,15 @@ Runbook for unattended multi-block execution anytime (e.g., `F1 -> F2`, or `F4 -
 
 ## Stage 1: `batch-prep` (Upfront Decision Lock — 10–15 min Interactive)
 
-Trigger: `/dev-workflow batch-prep <F1, F2, ...>`
+Trigger: `/dev-workflow batch-prep <F1, F2, ... | item 1; item 2; ...>`
 
 ### Procedure
 1. **Preflight:** Verify clean working tree (Dirty-Tree Guard), active integration branch (`staging` if present, else `main`), and confirm no conflicting active `tasks/todo.md`.
-2. **Section-Scoped Discovery Across Queue:**
-   - Read `ROADMAP.md`'s **Execution Index / TOC** first, then read **ONLY the line ranges** covering the requested `FX` blocks (NEVER dump a 900-line roadmap repeatedly).
-   - Read only the pinned `SPEC §` sections, existing ADRs, and domain-relevant guides for those `FX` blocks.
-   - Verify right-sizing: if the user listed tiny 3–5 task `[FX.Y]` items (e.g. `F1.1, F1.2, F1.3`), propose grouping them into **one `FX` queue item (`F1`, Phases 1–3)**; if one `[FX.Y]` alone exceeds ~14–16 Tasks, keep it as its own queue item.
+2. **Section-Scoped Discovery Across Queue (Roadmap OR Ad-Hoc):**
+   - **If `ROADMAP.md` exists and the user passed `FX` IDs:** Read `ROADMAP.md`'s **Execution Index / TOC** first, then read **ONLY the line ranges** covering the requested `FX` blocks (NEVER dump a 900-line roadmap repeatedly).
+   - **If no `ROADMAP.md` exists (or the user passed direct ad-hoc requests):** Treat each requested item as an ordered queue item (`B1`, `B2`, ...) and inspect only the relevant codebase modules, existing ADRs, and repo guides directly — do **not** require or create a `ROADMAP.md`.
+   - Read only the pinned `SPEC §` sections (if any), existing ADRs, and domain-relevant guides for those queue items.
+   - Verify right-sizing: if the user listed tiny 3–5 task `[FX.Y]` items (e.g. `F1.1, F1.2, F1.3`), propose grouping them into **one `FX` queue item (`F1`, Phases 1–3)**; if one item alone exceeds ~14–16 Tasks, split it into consecutive queue items.
 3. **Do NOT Write Detailed Downstream Plans Yet:** Never generate `tasks/todo.md` for downstream items whose predecessor code does not exist yet.
 4. **Adaptive Human-Decision Interview (1 Question at a Time in Plain Chat — Confidence-Driven):**
    - Ask ONLY about high-level SPEC, contract, scope, or expensive-to-reverse decisions across the queue.
@@ -38,9 +39,9 @@ Trigger: `/dev-workflow batch-prep <F1, F2, ...>`
 - **Branching:** Stacked Local Branches (`100% local — ZERO push/PR/merge/tags`)
 - **Env Snapshot:** `<OS/shell; key tool versions; local Docker/DB notes — max 4 lines>`
 
-## FX Execution Queue (1 FX = 1 Plan -> Execute -> Review Cycle)
-1. **`F1`** (`F1.1–F1.3` as Phases 1–3) — branch `feat/f1-...` | depends: `staging` | pointers: `ROADMAP.md:L193-208`, `PROJECT_SPEC §2`, `GIT_GUIDE §1,§4`
-2. **`F2`** (`F2.1–F2.2` as Phases 1–2) — branch `feat/f2-...` | depends: `feat/f1-...` | pointers: `ROADMAP.md:L209-219`, `BACKEND_SPEC §1,§3`, `DATABASE_SPEC §1`
+## Execution Queue (1 Item = 1 Plan -> Execute -> Review Cycle)
+1. **`F1` / `B1`** (`<short scope or F1.1–F1.3 as Phases 1–3>`) — branch `feat/f1-...` | depends: `staging` | pointers: `ROADMAP.md:L193-208` *(or `ad-hoc: <target files/modules>`)*, `GIT_GUIDE §1,§4`
+2. **`F2` / `B2`** (`<short scope or F2.1–F2.2 as Phases 1–2>`) — branch `feat/f2-...` | depends: `feat/f1-...` | pointers: `ROADMAP.md:L209-219` *(or `ad-hoc: <target files/modules>`)*
 
 ## Locked Decisions (1–2 lines each — NO duplicated SPEC prose)
 - **D1 (`F1`, Option A):** <decision + 1-line rationale>
@@ -58,7 +59,7 @@ Trigger: `/dev-workflow batch-prep <F1, F2, ...>`
 
 Trigger:
 - `/dev-workflow batch` *(reads `tasks/batch_brief.md`)*
-- `/dev-workflow batch <F1, F2, ...>` *(no-brief direct mode with 3-Tier Decision Guardrails)*
+- `/dev-workflow batch <F1, F2, ... | item 1; item 2; ...>` *(no-brief direct mode with 3-Tier Decision Guardrails — works with or without `ROADMAP.md`)*
 
 ### Hard Batch Safety & Token-Efficiency Invariants
 1. **100% Local Only:** NEVER execute `git push`, open/merge PRs, push release tags, modify remotes, or run live production commands.
@@ -86,8 +87,8 @@ Trigger:
 Initialize `tasks/batch_report.md` before item 1 starts and update it after every `FX` completes or halts:
 
 1. **Branch Setup (`k`):** Confirm clean working tree, resolve parent ref (`<integration_branch>` for `k = 1`, or `<feat-(k-1)-branch>` for dependent `k > 1`), and record `<base_ref>`.
-2. **Just-in-Time Planning (`dev-planner` in `batch` mode — Reuse up to 2–3 `FX` in same `MX`):**
-   - Pass item `k`'s `FX` ID, `<base_ref>`, exact `ROADMAP.md` line/section pointer, `tasks/batch_brief.md` Locked Decisions, and the concise `## Context Digest` + `Accepted` ADR paths from item `k-1`.
+2. **Just-in-Time Planning (`dev-planner` in `batch` mode — Reuse up to 2–3 items in same Milestone / batch):**
+   - Pass item `k`'s ID & scope (`FX` or ad-hoc `Bk`), `<base_ref>`, exact `ROADMAP.md` line/section pointer *(or target codebase pointers if ad-hoc)*, `tasks/batch_brief.md` Locked Decisions, and the concise `## Context Digest` + `Accepted` ADR paths from item `k-1`.
    - Remind `dev-planner` to enforce `Pointer > Prose` (`Compact <= 40` lines / `Full <= 80` lines), map `[FX.1..m]` to `Phase 1..m` with per-Phase `Risk: Low | Medium | High` tags, distill any Frontend-First UI files ONCE into `## UI-to-API/DB Contract`, and apply 3-Tier Decision Guardrails.
    - On `TIER_3_HALT`: log to `tasks/batch_report.md` (`HALTED — TIER 3`) and **stop the queue**.
 3. **Phase-by-Phase Execution (`dev-executor` with Per-Phase Risk-Based Routing):**
