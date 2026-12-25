@@ -10,7 +10,7 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 
 **Token Discipline (`Pointer > Prose`):**
 - Cite `SPEC §X` / `GUIDE §Y` by short pointers — **NEVER** copy or paraphrase paragraphs that already live in `SPEC` or `GUIDE`.
-- Target length: **Compact Plan `<= 40` lines (~2–3 KB)** for `<= 6` Tasks or `Low`/simple CRUD scope; **Full Plan `<= 80` lines (~4–6 KB)**.
+- Target length: **Compact Plan `<= 40` lines (~2–3 KB)** for `1–5` Tasks / 1 Phase (`quick`/`Low`/simple scope); **Full Plan `<= 80` lines (~4–6 KB)** for `6–15` Tasks / 2–4 Phases (Hard Ceiling: `<= 18` Tasks, `<= 4` Phases).
 
 ```markdown
 # Implementation Plan: <FX / Feature Title>
@@ -69,6 +69,7 @@ Never duplicate task checkboxes inside `tasks/plan.md` (`tasks/todo.md` is the s
 
 Always create `tasks/todo.md` even if the repository also tracks issues in an external tool (reference external issue IDs in `tasks/plan.md`).
 
+- **Engineering Atomic Budget (`plan-kit.md` §3):** Each Task is 1 self-contained, verifiable commit unit (implementation + its own unit tests; never orphan type/DTO/wiring micro-tasks). Budget: `Compact` `1–5` Tasks (`1` Phase), `Full` `6–15` Tasks (`2–4` Phases, `2–5` Tasks/Phase), **Hard Ceiling `<= 18` Tasks & `<= 4` Phases**.
 - **Concise Task Sizing (`6–10` lines per Task):** 1–2 crisp description sentences, 2–3 short acceptance bullets, exact verification command(s). Never repeat long SPEC paragraphs already linked in `tasks/plan.md`.
 - **Map `[FX.1..k]` slices to `Phase 1..k`** when executing an `FX` work block.
 - **Per-Phase Risk Tag (Mandatory):** Every `## Phase N` MUST include `Risk: Low | Medium | High — <1-line objective reason>` directly under the Phase heading.

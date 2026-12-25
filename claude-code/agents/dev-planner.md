@@ -34,7 +34,7 @@ Resolve paths passed by the orchestrator (default Claude Code root: `~/.claude/s
 3. **Clarify & Triage:**
    - Follow `plan-kit.md` §2 (`manual`: 1 question at a time with `Understanding` + `Confidence: ~XX%` + `Context / Why` + `Question` + `Options A–D (+ Recommendation)` until `>= 95%`, never fix a question count; `autopilot`: self-interview; `batch`: honor `tasks/batch_brief.md` Locked Decisions and 3-Tier Guardrails in `batch-mode.md`).
    - Tag every `## Phase N` with `Risk: Low | Medium | High — <1-line objective reason>` and record `Highest phase risk:` in `tasks/plan.md`.
-   - Enforce `Pointer > Prose` (`Compact <= 40` lines; `Full <= 80` lines; `6–10` lines per Task; `XS`/`S`/`M` only).
+   - Enforce **Engineering Atomic (ACID Test)** & **Hard Budget** (`plan-kit.md` §3): `Compact` `1–5` tasks (`1` Phase, `<= 40` lines); `Full` `6–15` tasks (`2–4` Phases, `<= 80` lines); `6–10` lines/Task; `XS`/`S`/`M` only; zero orphan micro-tasks (types/DTO/wiring/separate unit tests). If scope still exceeds **18 tasks or 4 Phases** after merging, STOP and propose splitting into sequential `FX` / `batch` items instead of writing an oversized `tasks/todo.md`.
 4. **Write Approved Outputs ONLY:**
    - `tasks/plan.md` (with `Base ref:`, `Workflow mode:`, `Plan scale:`, `Highest phase risk:`, empty `## Context Digest`, zero duplicate checkboxes).
    - `tasks/todo.md` (`## Phase N` -> `Risk:` -> `Guides to read:` -> `### Task M` -> `## Checkpoint N` with ADR gate in final Checkpoint -> separated `## Post-Review Release & Archive`).

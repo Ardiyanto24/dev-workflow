@@ -1,7 +1,7 @@
 {
   "name": "dev-workflow",
   "displayName": "General Developer Workflow",
-  "version": "3.0.1",
+  "version": "3.0.2",
   "description": "Zero-dependency, domain-agnostic end-to-end developer workflow (Plan -> Execute -> Review) with Per-Phase Risk-Based Routing, One-Way Auto-Escalation, 7-Trigger Fail-Closed Security Review, Context Digest blackboard, Frontend-First UI distillation, full ADR lifecycle, and batch mode.",
   "author": {
     "name": "Ardiyanto",

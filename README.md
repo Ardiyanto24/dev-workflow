@@ -2,7 +2,7 @@
   <img src="./assets/banner.jpg" alt="General Developer Workflow (/dev-workflow v3.0) — Plan, Execute, Review for Antigravity and Claude Code" width="100%" />
 </p>
 
-# General Developer Workflow (`dev-workflow` v3.0.1)
+# General Developer Workflow (`dev-workflow` v3.0.2)
 
 A **zero-dependency**, **domain-agnostic**, end-to-end AI coding workflow for **Antigravity** and **Claude Code** built around the **three universal phases of software delivery**:
 
@@ -20,6 +20,7 @@ Designed to work across **any engineering domain** — backend, frontend, data e
 - **Per-Phase Risk-Based Routing (`Low` / `Medium` / `High`):** `dev-planner` tags each Phase based on real blast radius × novelty (not just file count). Orchestrator routes model tier (`fast` / `balanced` / `strong`), commit granularity, and test rigor per Phase while keeping a non-negotiable **Quality Floor** across all tiers.
 - **One-Way Auto-Escalation (Fail-Safe):** Tier can automatically ratchet **upward** mid-run (Pre-Edit Surface Escalation if a `Low`/`Medium` executor hits a `High`-risk file; Failure Escalation upgrading attempt 3 after 2 failed retries; Review Tripwire Escalation).
 - **2-Layer Fail-Closed Security Review:** `review-kit.md` runs a mandatory **7-Trigger Security Tripwire** on *every* diff. If any single trigger matches (auth, multi-tenant/RBAC, untrusted sinks, state-changing business logic/export/search, crypto/secrets/PII, lockfiles/CI, or unbounded amplification), `dev-reviewer` **must** load `security-review.md` (+ niche cards `security-auth-protocol.md` / `security-ai-llm.md` when applicable).
+- **Deterministic Engineering Atomic Sizing (`plan-kit.md`):** Defines atomic tasks by the **ACID Stop Test** (1 self-contained, verifiable commit unit including its own unit tests — never physics micro-splitting into standalone DTO/wiring/test tasks), backed by Mandatory Merge Rules, a Hard Budget (`Compact`: `1–5` tasks / `1` Phase; `Full`: `6–15` tasks / `2–4` Phases; **Hard Ceiling `<= 18` tasks & `<= 4` Phases**), and an Orchestrator Budget Gate so breakdown granularity stays consistent across devices and AI models.
 - **Shared `## Context Digest` Blackboard:** A `<= 15`-line summary in `tasks/plan.md` (files/symbols, active invariants, gotchas) updated after each Phase so fresh executors and `dev-reviewer` never re-scan the repo from scratch.
 
 ---
